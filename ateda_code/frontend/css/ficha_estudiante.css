@@ -19,19 +19,41 @@ body {
    CABECERA
    ========================================== */
 
-header {
-    background-color: #e9e9e9;
-    padding: 15px 30px;
-    border-bottom: 1px solid #ccc;
+/* ==========================================
+   CABECERA ATEDA
+   ========================================== */
+
+.cabecera-ateda {
+    background-color: #005c58;
+    padding: 20px 30px;
+    border-bottom: 3px solid #003f3c;
 }
 
-header h1 {
-    margin: 0 0 5px;
-    font-size: 22px;
+.cabecera-contenido {
+    max-width: 1200px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 25px;
 }
 
-header p {
+.cabecera-logo {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+}
+
+.cabecera-textos h1 {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-size: 24px;
+}
+
+.cabecera-textos p {
     margin: 0;
+    color: #d8e5df;
+    font-size: 14px;
 }
 
 /* ==========================================
@@ -44,13 +66,41 @@ main {
     padding: 0 20px;
 }
 
-nav {
+/* ==========================================
+   NAVEGACIÓN DE LA FICHA
+   ========================================== */
+
+.navegacion-ficha {
     margin-bottom: 20px;
 }
 
-nav a {
-    color: #0645ad;
-    text-decoration: underline;
+.boton-volver-estudiantes {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 12px 20px;
+
+    background-color: #005c58;
+    color: #ffffff;
+
+    border: 1px solid #005c58;
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease;
+}
+
+.boton-volver-estudiantes:hover {
+    background-color: #003f3c;
+    color: #ffffff;
+}
+
+.boton-volver-estudiantes:focus-visible {
+    outline: 3px solid #d5a06c;
+    outline-offset: 3px;
 }
 
 /* ==========================================
@@ -119,12 +169,21 @@ section:nth-of-type(2) strong {
    HISTORIAL DE SEGUIMIENTO
    ========================================== */
 
+/* ==========================================
+   HISTORIAL DE SEGUIMIENTO
+   ========================================== */
+
 #historialSeguimiento {
-    padding: 15px;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 4px;
-    color: #475569;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+
+    color: #24332f;
 }
 
 /* ==========================================
@@ -157,33 +216,51 @@ section:nth-of-type(2) strong {
 
 
 /* ==========================================
-   TARJETAS DE SEGUIMIENTO
+   TARJETAS DE INTERVENCIÓN
    ========================================== */
 
-.tarjeta-seguimiento {
-    background-color: #fff;
-    border: 1px solid #d1d5db;
-    border-left: 4px solid #2563eb;
-    border-radius: 4px;
+.tarjeta-intervencion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
     padding: 20px;
-    margin-bottom: 15px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #d8e5df;
+    border-left: 5px solid #005c58;
+    border-radius: 8px;
+
+    box-shadow: 0 2px 8px rgba(0, 63, 60, 0.05);
+
+    line-height: 1.6;
 }
 
-.tarjeta-seguimiento:last-child {
-    margin-bottom: 0;
+/* ==========================================
+   CAMPOS DE CADA INTERVENCIÓN
+   ========================================== */
+
+.tarjeta-intervencion > div {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e8f1ed;
+
+    overflow-wrap: anywhere;
 }
 
-.campo-seguimiento {
-    margin-bottom: 10px;
-    line-height: 1.5;
+.tarjeta-intervencion > div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
-.campo-seguimiento:last-child {
-    margin-bottom: 0;
+.tarjeta-intervencion strong {
+    color: #005c58;
+    font-weight: bold;
+    margin-right: 6px;
 }
 
-.campo-seguimiento strong {
-    color: #475569;
+.tarjeta-intervencion span {
+    color: #24332f;
 }
 /* ==========================================
    ACCIONES DE LA ALERTA
@@ -193,19 +270,6 @@ section:nth-of-type(2) strong {
     margin-top: 20px;
 }
 
-#botonIniciarSeguimiento {
-    padding: 10px 18px;
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-#botonIniciarSeguimiento:hover {
-    background-color: #1d4ed8;
-}
 
 #botonIniciarSeguimiento[hidden] {
     display: none;
@@ -255,20 +319,24 @@ section:nth-of-type(2) strong {
     resize: vertical;
     box-sizing: border-box;
 }
+/* ==========================================
+   BOTÓN REGISTRAR INTERVENCIÓN
+   ========================================== */
 
 #botonRegistrarIntervencion {
     align-self: flex-start;
     padding: 12px 20px;
-    background-color: #2563eb;
-    color: white;
+    background-color: #005c58;
+    color: #ffffff;
     border: none;
     border-radius: 6px;
     cursor: pointer;
     font-size: 15px;
+    font-weight: bold;
 }
 
 #botonRegistrarIntervencion:hover {
-    background-color: #1d4ed8;
+    background-color: #003f3c;
 }
 
 #botonRegistrarIntervencion:disabled {
@@ -284,19 +352,6 @@ section:nth-of-type(2) strong {
    BOTÓN CERRAR CASO
    ================================================== */
 
-#botonCerrarCaso {
-    padding: 12px 20px;
-    background-color: #475569;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-#botonCerrarCaso:hover {
-    background-color: #334155;
-}
 
 #botonCerrarCaso[hidden] {
     display: none;
@@ -304,4 +359,862 @@ section:nth-of-type(2) strong {
 
 #seccionCerrarCaso[hidden] {
     display: none;
+}
+
+/* ==================================================
+   HISTORIAL DE ALERTAS
+   ================================================== */
+
+#historialAlertas {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* ==================================================
+   TARJETA DE ALERTA HISTÓRICA
+   ================================================== */
+
+.tarjeta-alerta-historica {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    background-color: #f8fafc;
+    border: 1px solid #d1d5db;
+    border-left: 4px solid #64748b;
+    border-radius: 6px;
+
+    padding: 20px;
+    line-height: 1.5;
+}
+/* ==========================================
+   COLORES DEL HISTORIAL DE ALERTAS
+========================================== */
+
+.tarjeta-alerta-historica.historial-azul {
+    border-left-color: #2563eb;
+    background-color: #eff6ff;
+}
+
+.tarjeta-alerta-historica.historial-amarillo {
+    border-left-color: #ca8a04;
+    background-color: #fefce8;
+}
+
+.tarjeta-alerta-historica.historial-naranja {
+    border-left-color: #ea580c;
+    background-color: #fff7ed;
+}
+
+.tarjeta-alerta-historica.historial-rojo {
+    border-left-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+
+/* ==================================================
+   CAMPOS DE LA ALERTA
+   ================================================== */
+
+.tarjeta-alerta-historica > div {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-alerta-historica > div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tarjeta-alerta-historica strong {
+    color: #475569;
+    margin-right: 5px;
+}
+
+.tarjeta-alerta-historica span {
+    color: #1e293b;
+}
+/* ==========================================
+   COLOR DEL TEXTO SEGÚN NIVEL DE ALERTA
+========================================== */
+
+.tarjeta-alerta-historica.historial-azul > div:nth-child(2) span {
+    color: #2563eb;
+    font-weight: bold;
+}
+
+.tarjeta-alerta-historica.historial-amarillo > div:nth-child(2) span {
+    color: #a16207;
+    font-weight: bold;
+}
+
+.tarjeta-alerta-historica.historial-naranja > div:nth-child(2) span {
+    color: #c2410c;
+    font-weight: bold;
+}
+
+.tarjeta-alerta-historica.historial-rojo > div:nth-child(2) span {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+/* ==================================================
+   DISEÑO RESPONSIVO DEL HISTORIAL
+   ================================================== */
+
+@media (max-width: 600px) {
+
+    .tarjeta-alerta-historica {
+        padding: 15px;
+        gap: 8px;
+    }
+
+}
+
+/* ==================================================
+   OBSERVACIONES DOCENTES
+================================================== */
+
+#observacionesDocentes {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.tarjeta-observacion {
+    padding: 18px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    background-color: #f9fafb;
+}
+
+.tarjeta-observacion div {
+    margin-bottom: 7px;
+    line-height: 1.5;
+}
+
+.tarjeta-observacion div:last-child {
+    margin-bottom: 0;
+}
+
+.tarjeta-observacion strong {
+    margin-right: 8px;
+    color: #374151;
+}
+
+/* ==================================================
+   ATEDA - IDENTIDAD VISUAL
+   ================================================== */
+
+:root {
+    --ateda-petroleo: #005c58;
+    --ateda-petroleo-oscuro: #003f3c;
+    --ateda-salvia: #71967b;
+    --ateda-ambar: #d5a06c;
+    --ateda-fondo: #f3f8f6;
+    --ateda-borde: #d8e5df;
+}
+
+/* ==================================================
+   CONTENEDOR DE ANTECEDENTES ESCOLARES
+   ================================================== */
+
+#seccionAntecedentesEscolares {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--ateda-borde);
+    border-radius: 10px;
+}
+
+/* ==================================================
+   MENÚ PRINCIPAL
+   ================================================== */
+
+#desplegableAntecedentes > summary {
+    padding: 22px 25px;
+    background-color: var(--ateda-ambar);
+    color: #30251b;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#desplegableAntecedentes > summary:hover {
+    background-color: #c48c55;
+}
+
+#desplegableAntecedentes > summary:focus-visible {
+    outline: 3px solid var(--ateda-ambar);
+    outline-offset: -3px;
+}
+
+/* ==================================================
+   CONTENIDO PRINCIPAL
+   ================================================== */
+
+#contenidoAntecedentes {
+    padding: 22px;
+    background-color: var(--ateda-fondo);
+}
+
+#mensajeAntecedentes {
+    margin-bottom: 18px;
+    color: var(--ateda-petroleo);
+    font-size: 13px;
+}
+
+/* ==================================================
+   MENÚS INTERNOS
+   ================================================== */
+
+#contenidoAntecedentes > details {
+    margin-bottom: 14px;
+    border: 1px solid var(--ateda-borde);
+    border-radius: 8px;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+#contenidoAntecedentes > details:last-child {
+    margin-bottom: 0;
+}
+
+#contenidoAntecedentes > details > summary {
+    padding: 17px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+#contenidoAntecedentes > details > summary:hover {
+    background-color: #eef5f1;
+}
+
+#contenidoAntecedentes > details[open] > summary {
+    background-color: #e8f1ed;
+    border-bottom: 1px solid var(--ateda-borde);
+}
+
+/* ==================================================
+   IDENTIFICACIÓN POR CATEGORÍA
+   ================================================== */
+
+#bloqueTrayectoriaEscolar {
+    border-left: 5px solid var(--ateda-petroleo) !important;
+}
+
+#bloqueRendimientoAcademico {
+    border-left: 5px solid var(--ateda-salvia) !important;
+}
+
+#bloqueAsistenciaEscolar {
+    border-left: 5px solid var(--ateda-ambar) !important;
+}
+
+#bloqueObservacionesDocentes {
+    border-left: 5px solid #427c79 !important;
+}
+
+/* ==================================================
+   CONTENIDO DE LOS MENÚS
+   ================================================== */
+
+#trayectoriaEscolar,
+#rendimientoAcademico,
+#asistenciaEscolar,
+#observacionesDocentes {
+    padding: 20px;
+}
+
+/* ==================================================
+   TABLAS DE ANTECEDENTES
+   ================================================== */
+
+#contenidoAntecedentes table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0 22px;
+    font-size: 14px;
+}
+
+#contenidoAntecedentes th {
+    padding: 12px;
+    text-align: left;
+    background-color: #e8f1ed;
+    color: var(--ateda-petroleo-oscuro);
+    border-bottom: 2px solid var(--ateda-salvia);
+}
+
+#contenidoAntecedentes td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--ateda-borde);
+}
+
+#contenidoAntecedentes tbody tr:hover {
+    background-color: #f2f8f5;
+}
+
+/* ==================================================
+   TÍTULOS POR AÑO
+   ================================================== */
+
+#contenidoAntecedentes h4 {
+    margin: 24px 0 10px;
+    color: var(--ateda-petroleo);
+    font-size: 16px;
+}
+
+/* ==================================================
+   OBSERVACIONES DOCENTES
+   ================================================== */
+
+#observacionesDocentes .tarjeta-observacion {
+    border-left: 4px solid var(--ateda-salvia);
+    background-color: #ffffff;
+}
+
+/* ==================================================
+   DISEÑO RESPONSIVO
+   ================================================== */
+
+@media (max-width: 600px) {
+
+    #contenidoAntecedentes {
+        padding: 12px;
+    }
+
+    #desplegableAntecedentes > summary {
+        padding: 18px;
+        font-size: 17px;
+    }
+
+    #contenidoAntecedentes > details > summary {
+        padding: 14px;
+    }
+
+    #trayectoriaEscolar,
+    #rendimientoAcademico,
+    #asistenciaEscolar,
+    #observacionesDocentes {
+        padding: 12px;
+        overflow-x: auto;
+    }
+
+    #contenidoAntecedentes table {
+        min-width: 520px;
+    }
+}
+
+
+
+
+
+/* ==========================================
+   ATEDA - CIERRE DE CASO
+========================================== */
+
+.bloque-cierre-caso {
+    background-color: #ffffff;
+    border: 1px solid #d8e5df;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0, 63, 60, 0.04);
+}
+
+.bloque-cierre-caso h2,
+.bloque-cierre-caso h3 {
+    color: #005c58;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #d8e5df;
+}
+
+.bloque-cierre-caso label {
+    display: block;
+    color: #24332f;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.bloque-cierre-caso select,
+.bloque-cierre-caso textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5d1;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #24332f;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.bloque-cierre-caso textarea {
+    min-height: 125px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.bloque-cierre-caso select:focus,
+.bloque-cierre-caso textarea:focus {
+    outline: 2px solid #71967b;
+    outline-offset: 1px;
+    border-color: #005c58;
+}
+
+/* ==========================================
+   BOTÓN CONFIRMAR CIERRE
+   ========================================== */
+
+.bloque-cierre-caso .boton-confirmar-cierre {
+    padding: 12px 20px;
+    background-color: #b91c1c;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.bloque-cierre-caso .boton-confirmar-cierre:hover {
+    background-color: #991b1b;
+}
+
+.bloque-cierre-caso .boton-cancelar-cierre {
+    padding: 11px 20px;
+    background-color: #ffffff;
+    color: #005c58;
+    border: 1px solid #005c58;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.bloque-cierre-caso .boton-cancelar-cierre:hover {
+    background-color: #e8f1ed;
+}
+.bloque-cierre-caso .acciones-cierre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+
+
+/* ==========================================
+   ATEDA - ALERTA ACTIVA
+========================================== */
+
+#seccionAlertaActiva {
+    background-color: #ffffff;
+    border: 1px solid #d8e5df;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+#seccionAlertaActiva h2 {
+    color: #005c58;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #d8e5df;
+}
+
+.contenido-alerta-activa {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.resumen-alerta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dato-alerta {
+    background-color: #f3f8f6;
+    border: 1px solid #d8e5df;
+    border-radius: 9px;
+    padding: 18px;
+}
+
+.etiqueta-alerta {
+    font-size: 13px;
+    font-weight: bold;
+    color: #64746d;
+    margin-bottom: 10px;
+}
+
+.valor-alerta {
+    font-size: 18px;
+    font-weight: bold;
+    color: #005c58;
+}
+
+
+/* ==========================================
+   COLORES POR NIVEL DE ALERTA
+========================================== */
+
+#nivelAlerta.alerta-azul {
+    color: #2563eb;
+}
+
+#nivelAlerta.alerta-amarilla {
+    color: #a16207;
+}
+
+#nivelAlerta.alerta-naranja {
+    color: #c2410c;
+}
+
+#nivelAlerta.alerta-roja {
+    color: #dc2626;
+}
+
+
+.motivo-alerta {
+    padding: 20px;
+    background-color: #f8faf9;
+    border-left: 4px solid #d5a06c;
+    border-radius: 8px;
+}
+
+.texto-motivo-alerta {
+    color: #24332f;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ACCIONES DE LA ALERTA
+========================================== */
+
+#accionesAlerta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.boton-iniciar-seguimiento,
+.boton-cerrar-caso {
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.boton-iniciar-seguimiento {
+    background-color: #005c58;
+    color: #ffffff;
+    border: 1px solid #005c58;
+}
+
+.boton-iniciar-seguimiento:hover {
+    background-color: #003f3c;
+}
+
+/* ==========================================
+   BOTÓN CERRAR CASO
+   ========================================== */
+
+.boton-cerrar-caso {
+    background-color: #b91c1c;
+    color: #ffffff;
+    border: 1px solid #b91c1c;
+}
+
+.boton-cerrar-caso:hover {
+    background-color: #991b1b;
+}
+
+#accionesAlerta button[hidden] {
+    display: none;
+}
+
+#mensajeAccionAlerta {
+    width: 100%;
+    margin: 0;
+    color: #475569;
+}
+
+#mensajeAccionAlerta:empty {
+    display: none;
+}
+
+/* ==========================================
+   RESPONSIVO
+========================================== */
+
+@media (max-width: 600px) {
+
+    .resumen-alerta {
+        grid-template-columns: 1fr;
+    }
+
+    #seccionAlertaActiva {
+        padding: 18px;
+    }
+
+    #accionesAlerta button:not([hidden]) {
+        width: 100%;
+    }
+}
+/* ==========================================
+   CABECERA RESPONSIVA
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .cabecera-ateda {
+        padding: 18px 15px;
+    }
+
+    .cabecera-contenido {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .cabecera-logo {
+        width: 130px;
+    }
+
+    .cabecera-textos h1 {
+        font-size: 21px;
+    }
+
+}
+/* ==========================================
+   HISTORIAL RESPONSIVO
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .tarjeta-intervencion {
+        padding: 15px;
+        gap: 10px;
+    }
+
+}
+
+
+/* ==========================================
+   MENSAJE SIN ALERTAS ACTIVAS
+   ========================================== */
+
+#mensajeSinAlerta {
+    padding: 20px;
+    background-color: #f3f8f6;
+    border: 1px solid #d8e5df;
+    border-left: 5px solid #005c58;
+    border-radius: 8px;
+    color: #24332f;
+    line-height: 1.6;
+}
+
+#mensajeSinAlerta strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #005c58;
+    font-size: 18px;
+}
+
+/* Respetar el atributo hidden de HTML */
+
+#mensajeSinAlerta[hidden],
+#contenidoAlertaActiva[hidden] {
+    display: none;
+}
+
+/* CLASIFICACIÓN DEL RESULTADO */
+
+select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 14px;
+
+    background-color: #ffffff;
+    color: #243238;
+
+    border: 1px solid #cbd5d8;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+select:focus {
+    outline: none;
+    border-color: #00605b;
+    box-shadow: 0 0 0 3px rgba(0, 96, 91, 0.12);
+}
+
+select:hover {
+    border-color: #00605b;
+}
+
+/* EVOLUCIÓN CRONOLÓGICA DEL ESTUDIANTE */
+
+#seccionEvolucionEstudiante {
+    background-color: #ffffff;
+    border: 1px solid #dce3e5;
+    border-radius: 10px;
+    padding: 30px;
+}
+
+#seccionEvolucionEstudiante h2 {
+    margin: 0 0 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #dce3e5;
+    color: #00605b;
+    font-size: 22px;
+}
+
+#seccionEvolucionEstudiante > p {
+    margin-bottom: 25px;
+    color: #69777d;
+    font-size: 14px;
+}
+
+#evolucionEstudiante {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+
+/* ==========================================
+   EVOLUCIÓN CRONOLÓGICA DEL ESTUDIANTE
+   ========================================== */
+
+/* CONTENEDOR DE LA LÍNEA DE TIEMPO */
+
+#evolucionEstudiante {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    margin-top: 25px;
+    margin-left: 8px;
+    padding-left: 32px;
+
+    border-left: 2px solid #d4e4e1;
+}
+
+/* TARJETAS DE ACONTECIMIENTOS */
+
+#evolucionEstudiante .tarjeta-evolucion {
+    position: relative;
+
+    padding: 18px 22px;
+
+    background-color: #f8faf9;
+    border: 1px solid #dce5e4;
+    border-radius: 8px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* PUNTO DE LA LÍNEA DE TIEMPO */
+
+#evolucionEstudiante .tarjeta-evolucion::before {
+    content: "";
+
+    position: absolute;
+    left: -42px;
+    top: 22px;
+
+    width: 12px;
+    height: 12px;
+
+    background-color: #00605b;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 2px #00605b;
+}
+
+/* FECHA DEL ACONTECIMIENTO */
+
+#evolucionEstudiante .evolucion-fecha {
+    margin-bottom: 7px;
+
+    color: #69777d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* TÍTULO DEL ACONTECIMIENTO */
+
+#evolucionEstudiante .tarjeta-evolucion strong {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #00605b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* DESCRIPCIÓN DEL ACONTECIMIENTO */
+
+#evolucionEstudiante .tarjeta-evolucion > div:last-child {
+    color: #34454a;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* INTERACCIÓN VISUAL */
+
+#evolucionEstudiante .tarjeta-evolucion:hover {
+    border-color: #9bc7c0;
+    box-shadow: 0 4px 12px rgba(0, 96, 91, 0.08);
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 700px) {
+
+    #evolucionEstudiante {
+        padding-left: 22px;
+    }
+
+    #evolucionEstudiante .tarjeta-evolucion {
+        padding: 14px;
+    }
+
+    #evolucionEstudiante .tarjeta-evolucion::before {
+        left: -32px;
+    }
 }

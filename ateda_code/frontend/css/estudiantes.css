@@ -12,7 +12,7 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
     color: #222;
-    background-color: #f5f5f5;
+    background-color: #f3f7f5;
 }
 
 /* Encabezado */
@@ -178,4 +178,378 @@ nav a {
 .enlace-estudiante:hover {
     color: #2563eb;
     text-decoration: underline;
+}
+
+/* ==================================================
+   ATEDA - IDENTIDAD VISUAL
+   ================================================== */
+
+:root {
+    --ateda-petroleo: #005c58;
+    --ateda-petroleo-oscuro: #003f3c;
+    --ateda-salvia: #71967b;
+    --ateda-fondo: #f3f8f6;
+    --ateda-borde: #d8e5df;
+}
+
+/* ==================================================
+   SECCIÓN PRINCIPAL DE ESTUDIANTES
+   ================================================== */
+
+#seccionEstudiantes {
+    border: 1px solid var(--ateda-borde);
+    border-radius: 10px;
+    padding: 25px;
+    overflow: visible;
+}
+
+#seccionEstudiantes > h2 {
+    color: var(--ateda-petroleo);
+    font-size: 21px;
+    margin-bottom: 22px;
+}
+
+/* ==================================================
+   PANEL DE FILTROS
+   ================================================== */
+
+#panelFiltrosEstudiantes {
+    background-color: var(--ateda-fondo);
+    border: 1px solid var(--ateda-borde);
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+#panelFiltrosEstudiantes h3 {
+    margin: 0 0 20px;
+    color: var(--ateda-petroleo);
+    font-size: 17px;
+}
+
+/* ==================================================
+   DISTRIBUCIÓN DE LOS FILTROS
+   ================================================== */
+
+#contenedorFiltrosEstudiantes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.campo-filtro label {
+    font-weight: bold;
+    color: #374151;
+    font-size: 13px;
+}
+
+.campo-filtro input,
+.campo-filtro select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5d1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #222;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.campo-filtro input:focus,
+.campo-filtro select:focus {
+    outline: 2px solid var(--ateda-salvia);
+    outline-offset: 1px;
+    border-color: var(--ateda-petroleo);
+}
+
+/* ==================================================
+   BOTÓN LIMPIAR FILTROS
+   ================================================== */
+
+#accionesFiltrosEstudiantes {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+#botonLimpiarFiltros {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--ateda-petroleo);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#botonLimpiarFiltros:hover {
+    background-color: var(--ateda-petroleo-oscuro);
+}
+
+#botonLimpiarFiltros:focus-visible {
+    outline: 3px solid var(--ateda-salvia);
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   RESUMEN DE RESULTADOS
+   ================================================== */
+
+#resumenListadoEstudiantes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+#mensajeEstudiantes {
+    margin: 0;
+    color: #475569;
+    font-weight: bold;
+}
+
+#contadorResultados {
+    margin: 0;
+    color: var(--ateda-petroleo);
+    font-weight: bold;
+}
+
+/* ==================================================
+   CONTENEDOR DESPLAZABLE
+   ================================================== */
+
+#contenedorTablaEstudiantes {
+    width: 100%;
+    max-height: 450px;
+    overflow: auto;
+    border: 1px solid var(--ateda-borde);
+    border-radius: 8px;
+}
+
+/* ==================================================
+   TABLA DE ESTUDIANTES
+   ================================================== */
+
+#tablaEstudiantes {
+    width: 100%;
+    min-width: 900px;
+    margin-top: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#tablaEstudiantes th,
+#tablaEstudiantes td {
+    padding: 13px 15px;
+    border-top: none;
+    border-left: none;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+#tablaEstudiantes th:last-child,
+#tablaEstudiantes td:last-child {
+    border-right: none;
+}
+
+/* Encabezados fijos durante el desplazamiento */
+
+#tablaEstudiantes thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ateda-petroleo);
+    color: #ffffff;
+    font-weight: bold;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--ateda-petroleo-oscuro);
+}
+
+/* Filas alternadas */
+
+#tablaEstudiantes tbody tr:nth-child(even) {
+    background-color: #f7faf8;
+}
+
+#tablaEstudiantes tbody tr:hover {
+    background-color: #e8f1ed;
+}
+
+/* ==================================================
+   ENLACES A LAS FICHAS
+   ================================================== */
+
+.enlace-estudiante {
+    color: var(--ateda-petroleo);
+}
+
+.enlace-estudiante:hover {
+    color: var(--ateda-petroleo-oscuro);
+}
+
+/* ==================================================
+   DISEÑO RESPONSIVO
+   ================================================== */
+
+@media (max-width: 900px) {
+
+    #contenedorFiltrosEstudiantes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    #seccionEstudiantes {
+        padding: 15px;
+    }
+
+    #panelFiltrosEstudiantes {
+        padding: 15px;
+    }
+
+    #contenedorFiltrosEstudiantes {
+        grid-template-columns: 1fr;
+    }
+
+    #contenedorTablaEstudiantes {
+        max-height: 400px;
+    }
+
+    #resumenListadoEstudiantes {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+
+/* ==================================================
+   CABECERA INSTITUCIONAL ATEDA
+================================================== */
+
+.cabecera-ateda {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 16px 35px;
+    background-color: var(--ateda-petroleo);
+    color: #ffffff;
+    border-bottom: 4px solid var(--ateda-salvia);
+}
+
+.enlace-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 180px;
+    min-height: 75px;
+    padding: 8px 12px;
+    background-color: #ffffff;
+    border-radius: 9px;
+}
+
+.logo-ateda {
+    display: block;
+    width: 100%;
+    max-height: 65px;
+    object-fit: contain;
+}
+
+.cabecera-descripcion {
+    flex: 1;
+    min-width: 0;
+}
+
+.cabecera-subtitulo {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.cabecera-detalle {
+    color: #d7ebe4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ==================================================
+   BOTÓN VOLVER AL INICIO
+================================================== */
+
+.navegacion-retorno {
+    margin-bottom: 20px;
+}
+
+.boton-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background-color: var(--ateda-petroleo);
+    color: #ffffff;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.boton-volver:hover {
+    background-color: var(--ateda-petroleo-oscuro);
+}
+
+.boton-volver:focus-visible {
+    outline: 3px solid var(--ateda-salvia);
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   ADAPTACIÓN A PANTALLAS PEQUEÑAS
+================================================== */
+
+@media (max-width: 600px) {
+
+    .cabecera-ateda {
+        flex-wrap: wrap;
+        padding: 15px;
+        gap: 14px;
+    }
+
+    .enlace-logo {
+        width: 140px;
+        min-height: 60px;
+    }
+
+    .logo-ateda {
+        max-height: 50px;
+    }
+
+    .cabecera-descripcion {
+        flex-basis: calc(100% - 160px);
+    }
+
+    .cabecera-subtitulo {
+        font-size: 15px;
+    }
+
+    .cabecera-detalle {
+        font-size: 11px;
+    }
 }

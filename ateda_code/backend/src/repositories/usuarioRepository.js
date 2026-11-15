@@ -1,3 +1,4 @@
+
 const pool = require('../config/database');
 
 // ==================================================
@@ -9,7 +10,8 @@ const buscarPorCorreo = async (correo) => {
     const consulta = `
         SELECT
             u.usuario_id AS id_usuario,
-            u.nombre AS nombres,
+            u.nombres,
+            u.apellidos,
             u.correo,
             u.password_hash,
             u.activo,
@@ -34,8 +36,8 @@ const listarUsuarios = async () => {
     const consulta = `
         SELECT
             u.usuario_id AS id_usuario,
-            u.nombre AS nombres,
-            '' AS apellidos,
+            u.nombres,
+            u.apellidos,
             u.correo,
             u.activo,
             NULL AS fecha_creacion,
@@ -60,7 +62,8 @@ const buscarPorId = async (id_usuario) => {
     const consulta = `
         SELECT
             u.usuario_id AS id_usuario,
-            u.nombre AS nombres,
+            u.nombres,
+            u.apellidos,
             u.correo,
             u.rol_id AS id_rol,
             u.activo,
@@ -86,16 +89,20 @@ const crearUsuario = async (datos) => {
         INSERT INTO usuarios (
             rol_id,
             nombre,
+            nombres,
+            apellidos,
             correo,
             password_hash
         )
-        VALUES ($1, $2, $3, $4)
+        VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING usuario_id AS id_usuario
     `;
 
     const valores = [
         datos.id_rol,
         `${datos.nombres} ${datos.apellidos}`.trim(),
+        datos.nombres,
+        datos.apellidos,
         datos.correo,
         datos.password_hash
     ];
@@ -115,14 +122,18 @@ const modificarUsuario = async (id_usuario, datos) => {
         UPDATE usuarios
         SET
             nombre = $1,
-            correo = $2,
-            rol_id = $3
-        WHERE usuario_id = $4
+            nombres = $2,
+            apellidos = $3,
+            correo = $4,
+            rol_id = $5
+        WHERE usuario_id = $6
         RETURNING usuario_id AS id_usuario
     `;
 
     const valores = [
         `${datos.nombres} ${datos.apellidos}`.trim(),
+        datos.nombres,
+        datos.apellidos,
         datos.correo,
         datos.id_rol,
         id_usuario

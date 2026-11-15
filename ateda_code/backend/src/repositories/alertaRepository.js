@@ -5,6 +5,12 @@ const pool = require('../config/database');
 // AZ-01: CONSULTAR CALIFICACIONES INFERIORES A 3.0
 // ==================================================
 
+
+ // ==================================================
+ // AZ-01: CALIFICACIÓN INFERIOR A 3.0
+ // ASIGNATURAS TRONCALES DEL AÑO ESCOLAR ACTUAL
+ // ==================================================
+
 const buscarCalificacionesCriticas = async () => {
 
     const consulta = `
@@ -15,25 +21,39 @@ const buscarCalificacionesCriticas = async () => {
             e.evaluacion_id,
             e.fecha,
             a.nombre AS asignatura
+
         FROM calificaciones AS c
+
         INNER JOIN evaluaciones AS e
             ON c.evaluacion_id = e.evaluacion_id
+
         INNER JOIN asignaturas AS a
             ON e.asignatura_id = a.asignatura_id
+
         WHERE c.nota < 3.0
+
+            -- Solo el año escolar actual
+            AND e.anio::integer =
+                EXTRACT(YEAR FROM CURRENT_DATE)::integer
+
+            -- Solo asignaturas troncales
             AND (
                 a.nombre ILIKE 'Matemática%'
                 OR a.nombre ILIKE 'Lenguaje%'
                 OR a.nombre ILIKE 'Historia%'
                 OR a.nombre ILIKE 'Ciencias Naturales%'
             )
-        ORDER BY e.fecha ASC, c.estudiante_id ASC
+
+        ORDER BY
+            e.fecha ASC,
+            c.estudiante_id ASC
     `;
 
     const resultado = await pool.query(consulta);
 
     return resultado.rows;
 };
+
 
 // ==================================================
 // AZ-02, AZ-03 Y AZ-04: HISTORIAL DE TRONCALES
@@ -112,9 +132,12 @@ const obtenerCalificacionesPorTipo = async () => {
     return resultado.rows;
 };
 
-// ==================================================
-// AZ-07: CONSULTAR ASISTENCIA DE MESES FINALIZADOS
-// ==================================================
+
+ // ==================================================
+ // AZ-07: ASISTENCIA MENSUAL INFERIOR AL 85 %
+ // EVALUAR SOLO EL AÑO ESCOLAR ACTUAL
+ // Y MESES FINALIZADOS
+ // ==================================================
 
 const obtenerAsistenciasBajas = async () => {
 
@@ -130,11 +153,21 @@ const obtenerAsistenciasBajas = async () => {
                 dias_presentes * 100.0 / NULLIF(dias_clase, 0),
                 2
             ) AS porcentaje_asistencia
+
         FROM asistencia_mensual
+
         WHERE dias_clase > 0
+
+            -- Asistencia inferior al 85 %
             AND dias_presentes * 100.0 / dias_clase < 85
+
+            -- Solo el año escolar actual
+            AND anio::integer = EXTRACT(YEAR FROM CURRENT_DATE)::integer
+
+            -- Solo meses finalizados
             AND MAKE_DATE(anio::integer, mes::integer, 1)
                 < DATE_TRUNC('month', CURRENT_DATE)::date
+
         ORDER BY
             anio,
             mes,
@@ -146,11 +179,17 @@ const obtenerAsistenciasBajas = async () => {
     return resultado.rows;
 };
 
+
 // ==================================================
 // AZ-08: CONSULTAR OBSERVACIONES DOCENTES
 // ==================================================
 
-const obtenerObservacionesDocentes = async () => {
+
+const obtenerObservacionesDocentes = async (anioEscolar) => {
+
+    // ==================================================
+    // OBTENER OBSERVACIONES DEL AÑO ESCOLAR
+    // ==================================================
 
     const consulta = `
         SELECT
@@ -161,47 +200,261 @@ const obtenerObservacionesDocentes = async () => {
             caracter,
             texto
         FROM observaciones
+        WHERE fecha >= make_date($1, 1, 1)
+          AND fecha < make_date($1 + 1, 1, 1)
         ORDER BY
             estudiante_id,
             fecha,
             observacion_id
     `;
 
-    const resultado = await pool.query(consulta);
+    const resultado = await pool.query(consulta, [anioEscolar]);
 
     return resultado.rows;
 };
+
 
 // ==================================================
 // REGISTRAR ALERTA GENERAL DE UN ESTUDIANTE
 // ==================================================
 
-const registrarAlertaGeneral = async (estudianteId, motivo) => {
 
-    const consulta = `
+const registrarAlertaGeneral = async (
+    estudianteId,
+    motivo,
+    nivel,
+    cliente = pool
+) => {
+
+    const niveles = {
+        AZUL: 1,
+        AMARILLO: 2,
+        NARANJA: 3,
+        ROJO: 4
+    };
+
+    if (!niveles[nivel]) {
+        throw new Error(`Nivel de alerta no válido: ${nivel}`);
+    }
+
+    // ==================================================
+    // BUSCAR ALERTA ACTIVA
+    // ==================================================
+
+    const consultaExistente = `
+        SELECT
+            alerta_id,
+            estudiante_id,
+            nivel,
+            estado
+        FROM alertas
+        WHERE estudiante_id = $1
+          AND estado <> 'CERRADO'
+        FOR UPDATE
+    `;
+
+    const existente = await cliente.query(
+        consultaExistente,
+        [estudianteId]
+    );
+
+    if (existente.rows.length > 0) {
+
+        const alerta = existente.rows[0];
+
+        // Escalar solamente si aumenta la gravedad.
+        if (niveles[nivel] > niveles[alerta.nivel]) {
+
+            const resultado = await cliente.query(
+                `
+                UPDATE alertas
+                SET nivel = $1
+                WHERE alerta_id = $2
+                RETURNING
+                    alerta_id,
+                    estudiante_id,
+                    nivel,
+                    estado
+                `,
+                [nivel, alerta.alerta_id]
+            );
+
+            return {
+                ...resultado.rows[0],
+                creada: false,
+                escalada: true
+            };
+        }
+
+        return {
+            ...alerta,
+            creada: false,
+            escalada: false
+        };
+    }
+
+    // ==================================================
+    // CREAR ALERTA CON SU NIVEL REAL
+    // ==================================================
+
+    const consultaInsertar = `
         INSERT INTO alertas (
             estudiante_id,
             nivel,
             estado,
             motivo
         )
-        VALUES ($1, 'AZUL', 'PENDIENTE', $2)
+        VALUES ($1, $2, 'PENDIENTE', $3)
 
         ON CONFLICT (estudiante_id)
         WHERE estado <> 'CERRADO'
         DO NOTHING
 
-        RETURNING alerta_id, estudiante_id, nivel, estado
+        RETURNING
+            alerta_id,
+            estudiante_id,
+            nivel,
+            estado
     `;
 
-    const resultado = await pool.query(consulta, [
-        estudianteId,
-        motivo
+    const resultado = await cliente.query(
+        consultaInsertar,
+        [estudianteId, nivel, motivo]
+    );
+
+    if (resultado.rows.length > 0) {
+        return {
+            ...resultado.rows[0],
+            creada: true,
+            escalada: false
+        };
+    }
+
+    // Otro proceso pudo crear una alerta simultáneamente.
+    // Recuperarla y escalarla si corresponde.
+    const recuperada = await cliente.query(
+        consultaExistente,
+        [estudianteId]
+    );
+
+    if (recuperada.rows.length > 0) {
+
+        const alerta = recuperada.rows[0];
+
+        if (niveles[nivel] > niveles[alerta.nivel]) {
+
+            const actualizada = await cliente.query(
+                `
+                UPDATE alertas
+                SET nivel = $1
+                WHERE alerta_id = $2
+                RETURNING
+                    alerta_id,
+                    estudiante_id,
+                    nivel,
+                    estado
+                `,
+                [nivel, alerta.alerta_id]
+            );
+
+            return {
+                ...actualizada.rows[0],
+                creada: false,
+                escalada: true
+            };
+        }
+
+        return {
+            ...alerta,
+            creada: false,
+            escalada: false
+        };
+    }
+
+    throw new Error(
+        `No fue posible registrar o recuperar la alerta de ${estudianteId}`
+    );
+};
+
+
+// ==================================================
+// REGISTRAR EVIDENCIA ASOCIADA A UNA ALERTA
+// ==================================================
+
+const registrarEvidenciaAlerta = async (
+    alertaId,
+    regla,
+    tipoEvidencia,
+    evidenciaId,
+    cliente = pool
+) => {
+
+    const consulta = `
+        INSERT INTO alerta_evidencia (
+            alerta_id,
+            regla,
+            tipo_evidencia,
+            evidencia_id
+        )
+        VALUES ($1, $2, $3, $4)
+
+        ON CONFLICT (
+            alerta_id,
+            regla,
+            tipo_evidencia,
+            evidencia_id
+        )
+        DO NOTHING
+
+        RETURNING alerta_evidencia_id
+    `;
+
+    const resultado = await cliente.query(consulta, [
+        alertaId,
+        regla,
+        tipoEvidencia,
+        evidenciaId
     ]);
 
     return resultado.rows[0] || null;
 };
 
+
+// ==================================================
+// OBTENER EVIDENCIAS REGISTRADAS DE UN ESTUDIANTE
+// ==================================================
+
+const obtenerEvidenciasRegistradas = async (
+    estudianteId,
+    cliente = pool
+) => {
+
+    const consulta = `
+        SELECT
+            ae.alerta_evidencia_id,
+            ae.alerta_id,
+            ae.regla,
+            ae.tipo_evidencia,
+            ae.evidencia_id,
+            a.estado,
+            a.fecha_cierre
+        FROM alerta_evidencia AS ae
+        INNER JOIN alertas AS a
+            ON a.alerta_id = ae.alerta_id
+        WHERE a.estudiante_id = $1
+        ORDER BY
+            ae.alerta_id,
+            ae.regla,
+            ae.evidencia_id
+    `;
+
+    const resultado = await cliente.query(
+        consulta,
+        [estudianteId]
+    );
+
+    return resultado.rows;
+};
 
 // ==================================================
 // INICIAR SEGUIMIENTO DE UNA ALERTA
@@ -277,7 +530,14 @@ const cerrarCaso = async (alertaId, usuarioId, motivoCierre, observacionCierre) 
 // REGISTRAR INTERVENCIÓN DE SEGUIMIENTO
 // ==================================================
 
-const registrarIntervencion = async (alertaId, usuarioId, accion, resultado) => {
+
+const registrarIntervencion = async (
+    alertaId,
+    usuarioId,
+    accion,
+    resultado,
+    clasificacionResultado
+) => {
 
     const consulta = `
         INSERT INTO seguimientos (
@@ -289,7 +549,8 @@ const registrarIntervencion = async (alertaId, usuarioId, accion, resultado) => 
             resultado,
             estado_caso,
             usuario_id,
-            alerta_id
+            alerta_id,
+            clasificacion_resultado
         )
         SELECT
             'SEG2026' || LPAD(
@@ -304,7 +565,8 @@ const registrarIntervencion = async (alertaId, usuarioId, accion, resultado) => 
             $4,
             a.estado,
             u.usuario_id,
-            a.alerta_id
+            a.alerta_id,
+            $5
         FROM alertas AS a
         INNER JOIN usuarios AS u
             ON u.usuario_id = $2
@@ -322,14 +584,16 @@ const registrarIntervencion = async (alertaId, usuarioId, accion, resultado) => 
             resultado,
             estado_caso,
             usuario_id,
-            alerta_id
+            alerta_id,
+            clasificacion_resultado
     `;
 
     const resultadoConsulta = await pool.query(consulta, [
         alertaId,
         usuarioId,
         accion,
-        resultado
+        resultado,
+        clasificacionResultado
     ]);
 
     return resultadoConsulta.rows[0] || null;
@@ -339,6 +603,7 @@ const registrarIntervencion = async (alertaId, usuarioId, accion, resultado) => 
 // ==================================================
 // OBTENER HISTORIAL DE SEGUIMIENTO DE UN ESTUDIANTE
 // ==================================================
+
 
 const obtenerHistorialSeguimiento = async (estudianteId) => {
 
@@ -350,6 +615,7 @@ const obtenerHistorialSeguimiento = async (estudianteId) => {
             s.responsable_rol,
             s.accion,
             s.resultado,
+            s.clasificacion_resultado,
             s.estado_caso,
             s.usuario_id,
             u.nombre AS profesional,
@@ -367,6 +633,7 @@ const obtenerHistorialSeguimiento = async (estudianteId) => {
 
     return resultado.rows;
 };
+
 
 
 // ==================================================
@@ -555,10 +822,193 @@ const obtenerFichaEstudiante = async (estudianteId) => {
     return resultado.rows[0] || null;
 };
 
+// ==================================================
+// OBTENER HISTORIAL DE ALERTAS DE UN ESTUDIANTE
+// ==================================================
 
+const obtenerHistorialAlertas = async (estudianteId) => {
+
+    const consulta = `
+        SELECT
+            a.alerta_id,
+            a.estudiante_id,
+            a.nivel,
+            a.estado,
+            a.motivo,
+            a.usuario_responsable_id,
+            a.fecha_inicio_seguimiento,
+            a.motivo_cierre,
+            a.observacion_cierre,
+            a.fecha_cierre
+        FROM alertas AS a
+        WHERE a.estudiante_id = $1
+        ORDER BY
+            a.alerta_id DESC
+    `;
+
+    const resultado = await pool.query(
+        consulta,
+        [estudianteId]
+    );
+
+    return resultado.rows;
+};
+
+
+ // ==================================================
+ // OBTENER HISTORIAL DE NIVELES DE ALERTA
+ // HU-018: HISTORIAL Y EVOLUCIÓN
+ // ==================================================
+
+const obtenerHistorialNivelesAlerta = async (estudianteId) => {
+
+    const consulta = `
+        SELECT
+            h.historial_id,
+            h.alerta_id,
+            a.estudiante_id,
+            h.nivel_anterior,
+            h.nivel_nuevo,
+            h.fecha_cambio
+        FROM public.historial_niveles_alerta AS h
+        INNER JOIN public.alertas AS a
+            ON a.alerta_id = h.alerta_id
+        WHERE a.estudiante_id = $1
+        ORDER BY
+            h.fecha_cambio DESC,
+            h.historial_id DESC
+    `;
+
+    const resultado = await pool.query(
+        consulta,
+        [estudianteId]
+    );
+
+    return resultado.rows;
+};
+
+
+// ==================================================
+// OBTENER ANTECEDENTES ESCOLARES DE UN ESTUDIANTE
+// ==================================================
+
+const obtenerAntecedentesEscolares = async (estudianteId) => {
+
+    // ==================================================
+    // CONSULTAR TRAYECTORIA ESCOLAR
+    // ==================================================
+
+    const consultaMatriculas = `
+        SELECT
+            matricula_id,
+            anio,
+            curso,
+            seccion,
+            estado_anio,
+            observacion
+        FROM matriculas
+        WHERE estudiante_id = $1
+        ORDER BY anio DESC, matricula_id DESC
+    `;
+
+    // ==================================================
+    // CONSULTAR CALIFICACIONES
+    // ==================================================
+
+    const consultaCalificaciones = `
+        SELECT
+            c.calificacion_id,
+            e.evaluacion_id,
+            e.anio,
+            e.fecha,
+            e.titulo,
+            e.tipo,
+            a.nombre AS asignatura,
+            c.nota
+        FROM calificaciones AS c
+        INNER JOIN evaluaciones AS e
+            ON e.evaluacion_id = c.evaluacion_id
+        INNER JOIN asignaturas AS a
+            ON a.asignatura_id = e.asignatura_id
+        WHERE c.estudiante_id = $1
+        ORDER BY
+            e.anio DESC,
+            a.nombre ASC,
+            e.fecha DESC,
+            e.evaluacion_id DESC
+    `;
+
+    // ==================================================
+    // CONSULTAR ASISTENCIA MENSUAL
+    // ==================================================
+
+    const consultaAsistencia = `
+        SELECT
+            asistencia_id,
+            anio,
+            mes,
+            dias_clase,
+            dias_presentes,
+            dias_ausentes,
+            ausencias_justificadas,
+            ROUND(
+                dias_presentes * 100.0 / NULLIF(dias_clase, 0),
+                2
+            ) AS porcentaje_asistencia
+        FROM asistencia_mensual
+        WHERE estudiante_id = $1
+        ORDER BY anio DESC, mes DESC
+    `;
+
+    // ==================================================
+    // CONSULTAR OBSERVACIONES DOCENTES
+    // ==================================================
+
+    const consultaObservaciones = `
+        SELECT
+            observacion_id,
+            fecha,
+            dimension,
+            caracter,
+            texto,
+            autor_rol
+        FROM observaciones
+        WHERE estudiante_id = $1
+        ORDER BY fecha DESC, observacion_id DESC
+    `;
+
+    // ==================================================
+    // EJECUTAR CONSULTAS
+    // ==================================================
+
+    const [
+        resultadoMatriculas,
+        resultadoCalificaciones,
+        resultadoAsistencia,
+        resultadoObservaciones
+    ] = await Promise.all([
+        pool.query(consultaMatriculas, [estudianteId]),
+        pool.query(consultaCalificaciones, [estudianteId]),
+        pool.query(consultaAsistencia, [estudianteId]),
+        pool.query(consultaObservaciones, [estudianteId])
+    ]);
+
+    // ==================================================
+    // DEVOLVER ANTECEDENTES
+    // ==================================================
+
+    return {
+        estudiante_id: estudianteId,
+        matriculas: resultadoMatriculas.rows,
+        calificaciones: resultadoCalificaciones.rows,
+        asistencia: resultadoAsistencia.rows,
+        observaciones: resultadoObservaciones.rows
+    };
+};
 // ==================================================
 // EXPORTAR FUNCIONES
 // ==================================================
+
 module.exports = {
     buscarCalificacionesCriticas,
     obtenerHistorialAcademico,
@@ -566,12 +1016,17 @@ module.exports = {
     obtenerAsistenciasBajas,
     obtenerObservacionesDocentes,
     registrarAlertaGeneral,
+    registrarEvidenciaAlerta,
+    obtenerEvidenciasRegistradas,
     iniciarSeguimiento,
     cerrarCaso,
     registrarIntervencion,
     obtenerHistorialSeguimiento,
+    obtenerHistorialAlertas,
+    obtenerHistorialNivelesAlerta,
     obtenerResumenAlertas,
     obtenerEstudiantesConAlertas,
     obtenerTodosLosEstudiantes,
-    obtenerFichaEstudiante
+    obtenerFichaEstudiante,
+    obtenerAntecedentesEscolares
 };

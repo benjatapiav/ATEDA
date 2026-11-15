@@ -1,8 +1,30 @@
 
 /* ==========================================
-   ATEDA - Gestión de usuarios
-   Diseño administrativo básico
+   ATEDA - GESTIÓN DE USUARIOS
    ========================================== */
+
+/* 1. VARIABLES */
+
+:root {
+    --verde-principal: #145b59;
+    --verde-oscuro: #104846;
+    --verde-suave: #e8f2f0;
+    --naranja: #e58a3a;
+
+    --fondo: #f3f5f6;
+    --blanco: #ffffff;
+    --texto: #243238;
+    --texto-secundario: #69777d;
+    --borde: #dce3e5;
+
+    --rojo: #b74343;
+    --rojo-suave: #fbeaea;
+    --verde-exito: #287d58;
+
+    --radio: 10px;
+}
+
+/* 2. ESTILOS GENERALES */
 
 * {
     box-sizing: border-box;
@@ -10,57 +32,131 @@
 
 body {
     margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
-    color: #222;
-    background-color: #f5f5f5;
+    line-height: 1.5;
 }
 
-/* Encabezado */
-
-header {
-    background-color: #e9e9e9;
-    color: #222;
-    padding: 15px 30px;
-    border-bottom: 1px solid #ccc;
+[hidden] {
+    display: none !important;
 }
 
-header h1 {
-    margin: 0 0 5px;
-    font-size: 22px;
+/* 3. CABECERA */
+
+.cabecera {
+    background: var(--verde-principal);
+    color: var(--blanco);
+    border-bottom: 4px solid var(--naranja);
 }
 
-header p {
-    margin: 0 0 10px;
+.cabecera-contenido {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 22px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
 }
 
-header a {
-    color: #0645ad;
-    text-decoration: underline;
+.marca {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
-/* Contenido principal */
-
-main {
-    max-width: 1200px;
-    margin: 25px auto;
-    padding: 0 20px;
+.descripcion {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #d4e8e5;
 }
 
-section {
-    background-color: #fff;
-    border: 1px solid #ccc;
-    padding: 20px;
-    margin-bottom: 20px;
+.enlace-inicio {
+    display: inline-block;
+    padding: 9px 15px;
+
+    color: var(--blanco);
+    text-decoration: none;
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+
+    transition: background 0.2s ease;
 }
 
-h2 {
+.enlace-inicio:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* 4. CONTENIDO PRINCIPAL */
+
+.contenido {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 30px 50px;
+}
+
+.encabezado-pagina {
+    margin-bottom: 25px;
+}
+
+.etiqueta {
+    color: var(--verde-principal);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.encabezado-pagina h1 {
+    margin: 6px 0;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.encabezado-pagina p {
+    margin: 0;
+    color: var(--texto-secundario);
+}
+
+/* 5. PANELES */
+
+.panel {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+
+    padding: 26px;
+    margin-bottom: 24px;
+
+    box-shadow: 0 3px 12px rgba(20, 45, 48, 0.035);
+}
+
+.panel-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.panel-encabezado h2 {
+    margin: 0;
     font-size: 18px;
-    font-weight: bold;
-    margin: 0 0 15px;
+    color: var(--verde-oscuro);
 }
 
-/* Tabla de usuarios */
+.descripcion-panel {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+/* 6. TABLA */
 
 .tabla-contenedor {
     width: 100%;
@@ -70,73 +166,106 @@ h2 {
 table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #fff;
+    background: var(--blanco);
+}
+
+thead {
+    background: var(--verde-suave);
+}
+
+th {
+    color: var(--verde-oscuro);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
 }
 
 th,
 td {
-    border: 1px solid #ccc;
-    padding: 9px 10px;
+    padding: 14px 13px;
     text-align: left;
+    border-bottom: 1px solid var(--borde);
 }
 
-th {
-    background-color: #eee;
-    font-weight: bold;
+tbody tr {
+    transition: background 0.15s ease;
 }
 
-tbody tr:nth-child(even) {
-    background-color: #fafafa;
+tbody tr:hover {
+    background: #f7faf9;
 }
 
-/* Formulario */
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 7. FORMULARIO */
 
 form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+    gap: 20px 24px;
 }
 
-form > div {
+.campo {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
 }
 
 label {
-    font-weight: bold;
+    font-weight: 600;
+    color: var(--texto);
 }
 
 input,
 select {
     width: 100%;
-    padding: 8px;
-    border: 1px solid #aaa;
-    border-radius: 0;
-    background-color: #fff;
-    color: #222;
+    min-height: 43px;
+
+    padding: 10px 12px;
+
+    border: 1px solid #cbd5d8;
+    border-radius: 6px;
+
+    background: var(--blanco);
+    color: var(--texto);
     font: inherit;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 input:focus,
 select:focus {
-    outline: 1px solid #555;
+    outline: none;
+    border-color: var(--verde-principal);
+    box-shadow: 0 0 0 3px rgba(20, 91, 89, 0.12);
 }
 
-/* Botones */
+small {
+    font-size: 12px;
+    color: var(--texto-secundario);
+}
+
+/* 8. BOTONES */
 
 button {
-    padding: 7px 12px;
-    border: 1px solid #999;
-    border-radius: 0;
-    background-color: #e6e6e6;
-    color: #222;
-    font: inherit;
-    cursor: pointer;
-}
+    min-height: 36px;
+    padding: 8px 14px;
 
-button:hover {
-    background-color: #d5d5d5;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
 }
 
 button:disabled {
@@ -144,60 +273,109 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.boton-primario {
+    background: var(--verde-principal);
+    color: var(--blanco);
+}
+
+.boton-primario:hover:not(:disabled) {
+    background: var(--verde-oscuro);
+}
+
+.boton-secundario,
 button.secundario {
-    background-color: #e6e6e6;
+    background: var(--blanco);
+    color: var(--verde-principal);
+    border-color: var(--borde);
+}
+
+.boton-secundario:hover,
+button.secundario:hover {
+    background: var(--verde-suave);
 }
 
 button.peligro {
-    background-color: #f1dddd;
-    border-color: #c9a5a5;
+    background: var(--rojo-suave);
+    color: var(--rojo);
+    border-color: #efd0d0;
 }
 
-/* Acciones */
+button.peligro:hover {
+    background: #f5dada;
+}
+
+/* 9. ACCIONES */
 
 .acciones-tabla {
     display: flex;
-    gap: 6px;
     flex-wrap: wrap;
+    gap: 8px;
 }
 
 .acciones-formulario {
     display: flex;
     flex-direction: row;
     align-items: end;
+    justify-content: flex-start;
     gap: 10px;
 }
 
-/* Mensajes */
+/* 10. MENSAJES */
+
+#mensajeLista {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
 
 #mensajeFormulario {
-    margin-top: 15px;
+    margin: 18px 0 0;
 }
 
 .error {
-    color: #a00000;
+    color: var(--rojo) !important;
 }
 
 .exito {
-    color: #176b32;
+    color: var(--verde-exito) !important;
 }
 
-[hidden] {
-    display: none !important;
-}
-
-/* Adaptación a pantallas pequeñas */
+/* 11. DISEÑO RESPONSIVE */
 
 @media (max-width: 700px) {
+
+    .cabecera-contenido {
+        padding: 18px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .contenido {
+        padding: 22px 14px;
+    }
+
+    .panel {
+        padding: 18px 14px;
+    }
+
+    .encabezado-pagina h1 {
+        font-size: 23px;
+    }
+
     form {
         grid-template-columns: 1fr;
     }
 
-    main {
-        padding: 0 10px;
+    .acciones-formulario {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    section {
-        padding: 12px;
+    .acciones-formulario button {
+        width: 100%;
+    }
+
+    table {
+        min-width: 750px;
     }
 }

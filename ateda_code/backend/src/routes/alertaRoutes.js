@@ -1,3 +1,4 @@
+
 const express = require('express');
 
 const {
@@ -5,26 +6,44 @@ const {
     cerrarCaso,
     registrarIntervencion,
     obtenerHistorialSeguimiento,
+    obtenerHistorialAlertas,
+    obtenerHistorialNivelesAlerta,
     obtenerResumenAlertas,
     obtenerEstudiantesConAlertas,
     obtenerTodosLosEstudiantes,
-    obtenerFichaEstudiante
+    obtenerFichaEstudiante,
+    obtenerAntecedentesEscolares,
+    ejecutarMotorAlertas
 } = require('../controllers/alertaController');
 
 const {
-    requiereAutenticacion
+    requiereAutenticacion,
+    requiereRoles
 } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
 
 // ==================================================
-// OBTENER LISTADO GENERAL DE ESTUDIANTES
+// PERMISOS DE SEGUIMIENTO
 // ==================================================
 
-router.get('/estudiantes/todos', requiereAutenticacion, obtenerTodosLosEstudiantes);
+const permiteSeguimiento = requiereRoles(
+    'Administrador',
+    'Psicopedagogo'
+);
 
 // ==================================================
-// OBTENER ESTUDIANTES CON ALERTAS ACTIVAS
+// LISTADO GENERAL DE ESTUDIANTES
+// ==================================================
+
+router.get(
+    '/estudiantes/todos',
+    requiereAutenticacion,
+    obtenerTodosLosEstudiantes
+);
+
+// ==================================================
+// ESTUDIANTES CON ALERTAS ACTIVAS
 // ==================================================
 
 router.get(
@@ -34,7 +53,7 @@ router.get(
 );
 
 // ==================================================
-// OBTENER FICHA INDIVIDUAL DE UN ESTUDIANTE
+// FICHA INDIVIDUAL
 // ==================================================
 
 router.get(
@@ -44,7 +63,17 @@ router.get(
 );
 
 // ==================================================
-// OBTENER RESUMEN DE ALERTAS ACTIVAS POR NIVEL
+// ANTECEDENTES ESCOLARES DEL ESTUDIANTE
+// ==================================================
+
+router.get(
+    '/estudiantes/:estudianteId/antecedentes',
+    requiereAutenticacion,
+    obtenerAntecedentesEscolares
+);
+
+// ==================================================
+// RESUMEN DE ALERTAS
 // ==================================================
 
 router.get(
@@ -60,16 +89,18 @@ router.get(
 router.patch(
     '/:alertaId/iniciar-seguimiento',
     requiereAutenticacion,
+    permiteSeguimiento,
     iniciarSeguimiento
 );
 
 // ==================================================
-// CERRAR CASO DE UNA ALERTA
+// CERRAR CASO
 // ==================================================
 
 router.patch(
     '/:alertaId/cerrar-caso',
     requiereAutenticacion,
+    permiteSeguimiento,
     cerrarCaso
 );
 
@@ -80,19 +111,74 @@ router.patch(
 router.post(
     '/:alertaId/intervenciones',
     requiereAutenticacion,
+    permiteSeguimiento,
     registrarIntervencion
 );
 
 // ==================================================
-// OBTENER HISTORIAL DE SEGUIMIENTO DE UN ESTUDIANTE
+// HISTORIAL DE SEGUIMIENTO
 // ==================================================
 
 router.get(
     '/estudiantes/:estudianteId/seguimientos',
     requiereAutenticacion,
+    requiereRoles(
+        'Administrador',
+        'Psicopedagogo',
+        'Docente',
+        'UTP',
+        'Dirección'
+    ),
     obtenerHistorialSeguimiento
 );
 
+// ==================================================
+// HISTORIAL DE ALERTAS DEL ESTUDIANTE
+// ==================================================
+
+router.get(
+    '/estudiantes/:estudianteId/alertas',
+    requiereAutenticacion,
+    requiereRoles(
+        'Administrador',
+        'Psicopedagogo',
+        'Docente',
+        'UTP',
+        'Dirección'
+    ),
+    obtenerHistorialAlertas
+);
+
+ // ==================================================
+ // HISTORIAL DE CAMBIOS DE NIVEL DE ALERTA
+ // HU-018: HISTORIAL Y EVOLUCIÓN
+ // ==================================================
+
+
+router.get(
+    '/estudiantes/:estudianteId/historial-niveles',
+    requiereAutenticacion,
+    requiereRoles(
+        'Administrador',
+        'Psicopedagogo',
+        'Docente',
+        'UTP',
+        'Dirección'
+    ),
+    obtenerHistorialNivelesAlerta
+);
+
+
+// ==================================================
+// EJECUTAR MOTOR GENERAL DE ALERTAS
+// ==================================================
+
+router.post(
+    '/motor/ejecutar',
+    requiereAutenticacion,
+    requiereRoles('Administrador'),
+    ejecutarMotorAlertas
+);
 // ==================================================
 // EXPORTAR RUTAS
 // ==================================================

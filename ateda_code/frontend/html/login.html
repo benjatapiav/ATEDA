@@ -12,51 +12,89 @@
 </head>
 <body>
 
-    <header>
-        <h1>ATEDA</h1>
-        <p>Sistema de alerta temprana</p>
-    </header>
+    <main class="contenedor-login">
 
-    <main>
-        <section class="panel-login">
-            <h2>Iniciar sesión</h2>
+        <!-- PANEL IZQUIERDO: IDENTIDAD ATEDA -->
+        <section class="panel-identidad">
 
-            <form id="form-login" method="POST">
+            <div class="identidad-contenido">
 
-                <div class="campo">
-                    <label for="correo">
-                        Correo electrónico
-                    </label>
+                <img
+                    src="../imagenes/icono_texto_logo_ATEDA.png"
+                    alt="ATEDA"
+                    class="logo-ateda"
+                >
 
-                    <input
-                        type="email"
-                        id="correo"
-                        name="correo"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
+                <h1>Sistema de alerta temprana</h1>
 
-                <div class="campo">
-                    <label for="password">
-                        Contraseña
-                    </label>
+                <div class="separador-identidad"></div>
 
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
+                <p>
+                    Identificación y seguimiento de
+                    dificultades del aprendizaje.
+                </p>
 
-                <button type="submit" id="buttonLogin">
-                    Iniciar sesión
-                </button>
+            </div>
 
-            </form>
         </section>
+
+        <!-- PANEL DERECHO: FORMULARIO -->
+        <section class="panel-acceso">
+
+            <div class="ondas-fondo" aria-hidden="true">
+                <div class="onda onda-clara"></div>
+                <div class="onda onda-oscura"></div>
+            </div>
+
+            <div class="panel-login">
+
+                <div class="encabezado-login">
+                    <h2>Bienvenido a ATEDA</h2>
+                    <p>Ingresa tus credenciales para acceder al sistema.</p>
+                </div>
+
+                <form id="form-login" method="POST">
+
+                    <div class="campo">
+                        <label for="correo">Correo electrónico</label>
+
+                        <input
+                            type="email"
+                            id="correo"
+                            name="correo"
+                            placeholder="correo@ateda.cl"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="password">Contraseña</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" id="buttonLogin">
+                        Iniciar sesión
+                    </button>
+
+                </form>
+
+                <div class="pie-login">
+                    Acceso exclusivo para personal autorizado.
+                </div>
+
+            </div>
+
+        </section>
+
     </main>
 
 </body>

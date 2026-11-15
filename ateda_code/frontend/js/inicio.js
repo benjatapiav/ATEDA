@@ -23,7 +23,7 @@ const verificarSesion = async () => {
         const resultado = await respuesta.json();
 
         mensajeUsuario.textContent =
-            `Bienvenido, ${resultado.usuario.nombres}. Rol: ${resultado.usuario.rol}`;
+            `${resultado.usuario.nombres} · Rol: ${resultado.usuario.rol}`;
 
         btnCerrarSesion.disabled = false;
 

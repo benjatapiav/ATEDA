@@ -1,8 +1,10 @@
 
 const { buscarPorId } = require('../repositories/usuarioRepository');
 
-// Verificar que el usuario tenga una sesión activa
-// y que su cuenta siga habilitada.
+// ==================================================
+// VERIFICAR AUTENTICACIÓN
+// ==================================================
+
 const requiereAutenticacion = async (req, res, next) => {
     try {
         if (!req.session || !req.session.usuario) {
@@ -12,8 +14,6 @@ const requiereAutenticacion = async (req, res, next) => {
         }
 
         const idUsuario = req.session.usuario.id_usuario;
-
-        // Consultar el estado actual del usuario en PostgreSQL
         const usuario = await buscarPorId(idUsuario);
 
         if (!usuario || !usuario.activo) {
@@ -42,7 +42,6 @@ const requiereAutenticacion = async (req, res, next) => {
             });
         }
 
-        // Actualizar el rol de la sesión si cambió en la BD
         req.session.usuario.rol = usuario.rol;
 
         next();
@@ -59,21 +58,48 @@ const requiereAutenticacion = async (req, res, next) => {
     }
 };
 
+// ==================================================
+// VERIFICAR ROLES AUTORIZADOS
+// Se utiliza después de requiereAutenticacion.
+// ==================================================
 
-// Verificar que el usuario sea administrador
-const requiereAdministrador = async (req, res, next) => {
-    requiereAutenticacion(req, res, () => {
-        if (req.session.usuario.rol !== 'Administrador') {
+const requiereRoles = (...rolesPermitidos) => {
+
+    return (req, res, next) => {
+
+        const usuario = req.session?.usuario;
+
+        if (!usuario) {
+            return res.status(401).json({
+                mensaje: 'Debe iniciar sesión'
+            });
+        }
+
+        if (!rolesPermitidos.includes(usuario.rol)) {
             return res.status(403).json({
                 mensaje: 'No tiene permisos para realizar esta operación'
             });
         }
 
         next();
-    });
+    };
 };
+
+// ==================================================
+// VERIFICAR ADMINISTRADOR
+// ==================================================
+
+const requiereAdministrador = [
+    requiereAutenticacion,
+    requiereRoles('Administrador')
+];
+
+// ==================================================
+// EXPORTAR FUNCIONES
+// ==================================================
 
 module.exports = {
     requiereAutenticacion,
+    requiereRoles,
     requiereAdministrador
 };

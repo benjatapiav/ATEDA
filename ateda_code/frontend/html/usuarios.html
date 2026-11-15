@@ -12,18 +12,45 @@
 </head>
 <body>
 
-    <header>
-        <h1>ATEDA</h1>
-        <p>Administración de usuarios</p>
+    <header class="cabecera">
+        <div class="cabecera-contenido">
+            <div class="identidad">
+                <div class="marca">ATEDA</div>
+                <div class="descripcion">
+                    Sistema de Alerta Temprana Educativa
+                </div>
+            </div>
 
-        <nav>
-            <a href="./inicio.html">Volver al inicio</a>
-        </nav>
+            <nav aria-label="Navegación">
+                <a href="./inicio.html" class="enlace-inicio">
+                    Volver al inicio
+                </a>
+            </nav>
+        </div>
     </header>
 
-    <main>
-        <section>
-            <h2>Usuarios registrados</h2>
+    <main class="contenido">
+
+        <div class="encabezado-pagina">
+            <div>
+                <div class="etiqueta">ADMINISTRACIÓN</div>
+                <h1>Gestión de usuarios</h1>
+                <p>
+                    Administra las cuentas y los permisos de acceso
+                    a la plataforma.
+                </p>
+            </div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-encabezado">
+                <div>
+                    <h2>Usuarios registrados</h2>
+                    <p class="descripcion-panel">
+                        Cuentas de acceso a ATEDA
+                    </p>
+                </div>
+            </div>
 
             <p id="mensajeLista" role="status">
                 Cargando usuarios...
@@ -35,73 +62,76 @@
                         <tr>
                             <th>ID</th>
                             <th>Nombre</th>
-                            <th>Correo</th>
+                            <th>Correo electrónico</th>
                             <th>Rol</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
 
-                    <tbody id="tablaUsuarios">
-                    </tbody>
+                    <tbody id="tablaUsuarios"></tbody>
                 </table>
             </div>
         </section>
 
-        <section>
-            <h2 id="tituloFormulario">Registrar usuario</h2>
+        <section class="panel panel-formulario">
+            <div class="panel-encabezado">
+                <div>
+                    <h2 id="tituloFormulario">
+                        Registrar usuario
+                    </h2>
+                    <p class="descripcion-panel">
+                        Completa los datos para gestionar
+                        una cuenta de acceso.
+                    </p>
+                </div>
+            </div>
 
             <form id="formUsuario">
 
-                <input
-                    type="hidden"
-                    id="idUsuario"
-                >
+                <input type="hidden" id="idUsuario">
 
-                <div>
+                <div class="campo">
                     <label for="nombres">Nombres</label>
                     <input
                         type="text"
                         id="nombres"
                         name="nombres"
+                        autocomplete="given-name"
                         required
                     >
                 </div>
 
-                <div>
+                <div class="campo">
                     <label for="apellidos">Apellidos</label>
                     <input
                         type="text"
                         id="apellidos"
                         name="apellidos"
+                        autocomplete="family-name"
                         required
                     >
                 </div>
 
-                <div>
+                <div class="campo">
                     <label for="correo">Correo electrónico</label>
                     <input
                         type="email"
                         id="correo"
                         name="correo"
+                        autocomplete="email"
                         required
                     >
                 </div>
 
-                <div>
-                    <label for="idRol">Rol</label>
-                    <select
-                        id="idRol"
-                        name="id_rol"
-                        required
-                    >
-                        <option value="">
-                            Seleccionar rol
-                        </option>
+                <div class="campo">
+                    <label for="idRol">Rol de usuario</label>
+                    <select id="idRol" name="id_rol" required>
+                        <option value="">Seleccionar rol</option>
                     </select>
                 </div>
 
-                <div id="grupoPassword">
+                <div class="campo" id="grupoPassword">
                     <label for="password">Contraseña</label>
                     <input
                         type="password"
@@ -111,19 +141,22 @@
                         autocomplete="new-password"
                         required
                     >
-                    <small>
-                        Mínimo 8 caracteres.
-                    </small>
+                    <small>Mínimo 8 caracteres.</small>
                 </div>
 
                 <div class="acciones-formulario">
-                    <button type="submit" id="btnGuardar">
+                    <button
+                        type="submit"
+                        id="btnGuardar"
+                        class="boton-primario"
+                    >
                         Registrar usuario
                     </button>
 
                     <button
                         type="button"
                         id="btnCancelar"
+                        class="boton-secundario"
                         hidden
                     >
                         Cancelar edición
@@ -133,6 +166,7 @@
 
             <p id="mensajeFormulario" role="status"></p>
         </section>
+
     </main>
 
 </body>

@@ -15,15 +15,39 @@
 
 <body>
 
-    <header>
-        <h1>ATEDA - Ficha del estudiante</h1>
-        <p>Información individual y seguimiento de alertas</p>
+    <!-- ==========================================
+         CABECERA ATEDA
+         ========================================== -->
+
+    <header class="cabecera-ateda">
+
+        <div class="cabecera-contenido">
+
+            <img
+                src="../imagenes/icono_texto_logo_ATEDA.png"
+                alt="Logotipo ATEDA"
+                class="cabecera-logo"
+            >
+
+            <div class="cabecera-textos">
+                <h1>Ficha del estudiante</h1>
+                <p>Información individual y seguimiento de alertas</p>
+            </div>
+
+        </div>
+
     </header>
 
     <main>
 
-        <nav>
-            <a href="./estudiantes.html">Volver a estudiantes</a>
+        <!-- ==========================================
+             NAVEGACIÓN
+             ========================================== -->
+
+        <nav class="navegacion-ficha">
+            <a href="./estudiantes.html" class="boton-volver-estudiantes">
+                ← Volver a estudiantes
+            </a>
         </nav>
 
         <!-- ==========================================
@@ -63,107 +87,219 @@
         </section>
 
         <!-- ==========================================
-             ALERTA ACTIVA
+             ANTECEDENTES ESCOLARES
              ========================================== -->
 
-        <section>
+        <section id="seccionAntecedentesEscolares">
 
-            <h2>Alerta activa</h2>
+            <details id="desplegableAntecedentes">
 
-            <div>
-                <strong>Nivel:</strong>
-                <span id="nivelAlerta"></span>
-            </div>
+                <summary>Antecedentes escolares</summary>
 
-            <div>
-                <strong>Estado:</strong>
-                <span id="estadoAlerta"></span>
-            </div>
+                <div id="contenidoAntecedentes">
 
-            <div>
-                <strong>Motivo:</strong>
-                <span id="motivoAlerta"></span>
-            </div>
+                    <div id="mensajeAntecedentes">
+                        Cargando antecedentes escolares...
+                    </div>
 
+                    <!-- TRAYECTORIA ESCOLAR -->
 
-            <!-- ==========================================
-                 ACCIONES DE LA ALERTA
-                 ========================================== -->
+                    <details id="bloqueTrayectoriaEscolar">
 
-            <div id="accionesAlerta">
-            
-                <button
-                    id="botonIniciarSeguimiento"
-                    type="button"
-                    hidden
-                >
-                    Iniciar seguimiento
-                </button>
-            
-                <button
-                    id="botonCerrarCaso"
-                    type="button"
-                    hidden
-                >
-                    Cerrar caso
-                </button>
-            
-                <p id="mensajeAccionAlerta" role="status"></p>
-            
-            </div>
+                        <summary>Trayectoria escolar</summary>
 
+                        <div id="trayectoriaEscolar"></div>
+
+                    </details>
+
+                    <!-- RENDIMIENTO ACADÉMICO -->
+
+                    <details id="bloqueRendimientoAcademico">
+
+                        <summary>Rendimiento académico</summary>
+
+                        <div id="rendimientoAcademico"></div>
+
+                    </details>
+
+                    <!-- ASISTENCIA ESCOLAR -->
+
+                    <details id="bloqueAsistenciaEscolar">
+
+                        <summary>Asistencia escolar</summary>
+
+                        <div id="asistenciaEscolar"></div>
+
+                    </details>
+
+                    <!-- OBSERVACIONES DOCENTES -->
+
+                    <details id="bloqueObservacionesDocentes">
+
+                        <summary>Observaciones docentes</summary>
+
+                        <div id="observacionesDocentes"></div>
+
+                    </details>
+
+                </div>
+
+            </details>
 
         </section>
 
+        <!-- ==========================================
+             ALERTA ACTIVA
+             ========================================== -->
+
+        <section id="seccionAlertaActiva">
+
+            <h2>Alerta activa</h2>
+
+            <!-- ==========================================
+                 MENSAJE SIN ALERTA ACTIVA
+                 ========================================== -->
+
+            <div id="mensajeSinAlerta" hidden>
+
+                <strong>Sin alertas activas</strong>
+
+                <div>
+                    El estudiante no presenta alertas activas actualmente.
+                    Los casos cerrados y sus antecedentes pueden consultarse
+                    en el historial de alertas.
+                </div>
+
+            </div>
+
+            <!-- ==========================================
+                 INFORMACIÓN DE LA ALERTA ACTIVA
+                 ========================================== -->
+
+            <div id="contenidoAlertaActiva">
+
+                <div class="contenido-alerta-activa">
+
+                    <div class="resumen-alerta">
+
+                        <div class="dato-alerta">
+
+                            <div class="etiqueta-alerta">
+                                Nivel de alerta
+                            </div>
+
+                            <div class="valor-alerta">
+                                <span id="nivelAlerta"></span>
+                            </div>
+
+                        </div>
+
+                        <div class="dato-alerta">
+
+                            <div class="etiqueta-alerta">
+                                Estado del caso
+                            </div>
+
+                            <div class="valor-alerta">
+                                <span id="estadoAlerta"></span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="motivo-alerta">
+
+                        <div class="etiqueta-alerta">
+                            Motivo de la detección
+                        </div>
+
+                        <div class="texto-motivo-alerta">
+                            <span id="motivoAlerta"></span>
+                        </div>
+
+                    </div>
+
+                    <!-- ACCIONES DE LA ALERTA -->
+
+                    <div id="accionesAlerta">
+
+                        <button
+                            id="botonIniciarSeguimiento"
+                            class="boton-iniciar-seguimiento"
+                            type="button"
+                            hidden
+                        >
+                            Iniciar seguimiento
+                        </button>
+
+                        <button
+                            id="botonCerrarCaso"
+                            class="boton-cerrar-caso"
+                            type="button"
+                            hidden
+                        >
+                            Cerrar caso
+                        </button>
+
+                        <p id="mensajeAccionAlerta" role="status"></p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
 
         <!-- ==========================================
              FORMULARIO DE CIERRE DE CASO
              ========================================== -->
-            
-        <section id="seccionCerrarCaso" hidden>
-        
+
+        <section id="seccionCerrarCaso" class="bloque-cierre-caso" hidden>
+
             <h2>Cerrar caso</h2>
-        
+
             <form id="formularioCerrarCaso">
-            
+
                 <div class="campo-formulario">
-                
+
                     <label for="motivoCierre">
                         Motivo del cierre:
                     </label>
-                
+
                     <select id="motivoCierre" name="motivo" required>
-                    
+
                         <option value="">
                             Seleccione un motivo
                         </option>
-                    
+
                         <option value="ALTA_OBJETIVOS">
                             Alta por cumplimiento de objetivos
                         </option>
-                    
+
                         <option value="INASISTENCIA_APOYOS">
                             Salida por inasistencia a apoyos
                         </option>
-                    
+
                         <option value="TRASLADO">
                             Traslado de establecimiento
                         </option>
-                    
+
                         <option value="OTRO">
                             Otro motivo
                         </option>
-                    
+
                     </select>
-                
+
                 </div>
-            
+
                 <div class="campo-formulario">
-                
+
                     <label for="observacionCierre">
                         Observación del cierre:
                     </label>
-                
+
                     <textarea
                         id="observacionCierre"
                         name="observacion"
@@ -171,50 +307,58 @@
                         required
                         placeholder="Describa brevemente el motivo del cierre"
                     ></textarea>
-                
+
                 </div>
-            
+
                 <div class="acciones-cierre">
-                
+
                     <button
                         id="botonConfirmarCierre"
+                        class="boton-confirmar-cierre"
                         type="submit"
                     >
                         Confirmar cierre
                     </button>
-                
+
                     <button
                         id="botonCancelarCierre"
+                        class="boton-cancelar-cierre"
                         type="button"
                     >
                         Cancelar
                     </button>
-                
+
                 </div>
-            
+
                 <p id="mensajeCierre" role="status"></p>
-            
+
             </form>
-        
+
         </section>
 
-        
         <!-- ==========================================
              REGISTRAR INTERVENCIÓN
              ========================================== -->
 
+
+<!-- ==========================================
+     REGISTRAR INTERVENCIÓN
+     ========================================== -->
+
         <section id="seccionRegistrarIntervencion" hidden>
-        
+
             <h2>Registrar intervención de seguimiento</h2>
-        
+
             <form id="formularioIntervencion">
-            
+
+                <!-- ACCIÓN REALIZADA -->
+
                 <div class="campo-formulario">
-                
+
                     <label for="accionIntervencion">
                         Acción realizada:
                     </label>
-                
+
                     <textarea
                         id="accionIntervencion"
                         name="accion"
@@ -222,36 +366,85 @@
                         required
                         placeholder="Describa la acción realizada con el estudiante"
                     ></textarea>
-                
+
                 </div>
-            
+
+                <!-- RESULTADO DE LA INTERVENCIÓN -->
+
                 <div class="campo-formulario">
-                
+
                     <label for="resultadoIntervencion">
                         Resultado de la intervención:
                     </label>
-                
+
                     <textarea
                         id="resultadoIntervencion"
                         name="resultado"
                         rows="4"
                         placeholder="Describa los resultados obtenidos"
                     ></textarea>
-                
+
                 </div>
-            
+
+                <!-- CLASIFICACIÓN DEL RESULTADO -->
+
+                <div class="campo-formulario">
+
+                    <label for="clasificacionResultado">
+                        Clasificación del resultado:
+                    </label>
+
+                    <select
+                        id="clasificacionResultado"
+                        name="clasificacionResultado"
+                        required
+                    >
+
+                        <option value="">
+                            Seleccione una clasificación
+                        </option>
+
+                        <option value="CONTROLADA">
+                            Situación controlada
+                        </option>
+
+                        <option value="MEJORA_PARCIAL">
+                            Mejora parcial
+                        </option>
+
+                        <option value="SIN_CAMBIOS">
+                            Sin cambios
+                        </option>
+
+                        <option value="EMPEORAMIENTO">
+                            Empeoramiento
+                        </option>
+
+                        <option value="INFORMACION_INSUFICIENTE">
+                            Información insuficiente
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- REGISTRAR INTERVENCIÓN -->
+
                 <button
                     id="botonRegistrarIntervencion"
                     type="submit"
                 >
                     Registrar intervención
                 </button>
-            
+
+                <!-- MENSAJE DE RESULTADO -->
+
                 <p id="mensajeIntervencion" role="status"></p>
-            
+
             </form>
-        
+
         </section>
+
 
         <!-- ==========================================
              HISTORIAL DE SEGUIMIENTO
@@ -263,6 +456,47 @@
 
             <div id="historialSeguimiento">
                 Cargando historial de seguimiento...
+            </div>
+
+        </section>
+
+        <!-- ==================================================
+            EVOLUCIÓN CRONOLÓGICA DEL ESTUDIANTE
+            HU-018
+        ================================================== -->
+
+        <section id="seccionEvolucionEstudiante">
+
+            <h2>Evolución cronológica del estudiante</h2>
+
+            <p>
+                Registro cronológico de alertas, cambios de nivel
+                e intervenciones realizadas durante el seguimiento.
+            </p>
+
+            <div id="evolucionEstudiante" aria-live="polite">
+                Cargando evolución del estudiante...
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             HISTORIAL DE ALERTAS
+             ========================================== -->
+
+        <section id="seccionHistorialAlertas">
+
+            <h2>Historial de alertas</h2>
+
+            <p>
+                Registro histórico de las alertas generadas
+                para el estudiante, incluyendo aquellas que
+                han sido cerradas.
+            </p>
+
+            <div id="historialAlertas" aria-live="polite">
+                Cargando historial de alertas...
             </div>
 
         </section>

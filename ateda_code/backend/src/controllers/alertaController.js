@@ -127,6 +127,7 @@ const cerrarCaso = async (req, res) => {
 // REGISTRAR INTERVENCIÓN DE SEGUIMIENTO
 // ==================================================
 
+
 const registrarIntervencion = async (req, res) => {
 
     try {
@@ -138,7 +139,11 @@ const registrarIntervencion = async (req, res) => {
         const alertaId = req.params.alertaId;
         const usuarioId = req.session.usuario.id_usuario;
 
-        const { accion, resultado } = req.body || {};
+        const {
+            accion,
+            resultado,
+            clasificacionResultado
+        } = req.body || {};
 
         // ==================================================
         // REGISTRAR INTERVENCIÓN
@@ -148,7 +153,8 @@ const registrarIntervencion = async (req, res) => {
             alertaId,
             usuarioId,
             accion,
-            resultado ?? null
+            resultado ?? null,
+            clasificacionResultado
         );
 
         if (!intervencion) {
@@ -175,7 +181,8 @@ const registrarIntervencion = async (req, res) => {
 
         if (
             error.message.includes('no es válido') ||
-            error.message.includes('Debe ingresar')
+            error.message.includes('Debe ingresar') ||
+            error.message.includes('Debe seleccionar')
         ) {
             return res.status(400).json({
                 mensaje: error.message
@@ -187,6 +194,7 @@ const registrarIntervencion = async (req, res) => {
         });
     }
 };
+
 
 
 // ==================================================
@@ -370,6 +378,193 @@ const obtenerTodosLosEstudiantes = async (req, res) => {
      }
  };
 
+// ==================================================
+// OBTENER ANTECEDENTES ESCOLARES DE UN ESTUDIANTE
+// ==================================================
+
+const obtenerAntecedentesEscolares = async (req, res) => {
+
+    try {
+
+        // ==================================================
+        // OBTENER IDENTIFICADOR DEL ESTUDIANTE
+        // ==================================================
+
+        const { estudianteId } = req.params;
+
+        // ==================================================
+        // CONSULTAR ANTECEDENTES ESCOLARES
+        // ==================================================
+
+        const antecedentes =
+            await alertaService.obtenerAntecedentesEscolares(
+                estudianteId
+            );
+
+        // ==================================================
+        // RESPUESTA
+        // ==================================================
+
+        return res.status(200).json({
+            mensaje: 'Antecedentes escolares obtenidos correctamente',
+            antecedentes
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al obtener antecedentes escolares:',
+            error.message
+        );
+
+        if (error.message.includes('no es válido')) {
+            return res.status(400).json({
+                mensaje: error.message
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'Error al obtener antecedentes escolares'
+        });
+    }
+};
+
+
+// ==================================================
+// OBTENER HISTORIAL DE ALERTAS DE UN ESTUDIANTE
+// ==================================================
+
+const obtenerHistorialAlertas = async (req, res) => {
+
+    try {
+
+        // ==================================================
+        // OBTENER IDENTIFICADOR DEL ESTUDIANTE
+        // ==================================================
+
+        const estudianteId = req.params.estudianteId;
+
+        // ==================================================
+        // CONSULTAR HISTORIAL
+        // ==================================================
+
+        const alertas = await alertaService.obtenerHistorialAlertas(
+            estudianteId
+        );
+
+        // ==================================================
+        // RESPUESTA
+        // ==================================================
+
+        return res.status(200).json({
+            mensaje: 'Historial de alertas obtenido correctamente',
+            total: alertas.length,
+            alertas
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al obtener historial de alertas:',
+            error.message
+        );
+
+        if (error.message.includes('no es válido')) {
+            return res.status(400).json({
+                mensaje: error.message
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'Error al obtener el historial de alertas'
+        });
+    }
+};
+
+
+ // ==================================================
+ // OBTENER HISTORIAL DE NIVELES DE ALERTA
+ // HU-018: HISTORIAL Y EVOLUCIÓN
+ // ==================================================
+
+const obtenerHistorialNivelesAlerta = async (req, res) => {
+
+    try {
+
+        // ==================================================
+        // OBTENER IDENTIFICADOR DEL ESTUDIANTE
+        // ==================================================
+
+        const estudianteId = req.params.estudianteId;
+
+        // ==================================================
+        // CONSULTAR HISTORIAL DE NIVELES
+        // ==================================================
+
+        const historial = await alertaService.obtenerHistorialNivelesAlerta(
+            estudianteId
+        );
+
+        // ==================================================
+        // RESPUESTA
+        // ==================================================
+
+        return res.status(200).json({
+            mensaje: 'Historial de niveles obtenido correctamente',
+            total: historial.length,
+            historial
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al obtener historial de niveles:',
+            error.message
+        );
+
+        if (error.message.includes('no es válido')) {
+            return res.status(400).json({
+                mensaje: error.message
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'Error al obtener el historial de niveles'
+        });
+    }
+};
+
+// ==================================================
+// EJECUTAR MOTOR GENERAL DE ALERTAS
+// ==================================================
+
+const ejecutarMotorAlertas = async (req, res) => {
+
+    try {
+
+        const resultado =
+            await alertaService.registrarAlertasGenerales();
+
+        return res.status(200).json({
+    mensaje: resultado.evaluacionCompleta
+        ? 'Motor de alertas ejecutado correctamente'
+        : 'Motor de alertas ejecutado parcialmente. Algunas reglas quedaron pendientes.',
+    ...resultado
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al ejecutar motor de alertas:',
+            error
+        );
+
+        return res.status(500).json({
+            mensaje: 'Error al ejecutar el motor de alertas'
+        });
+    }
+};
+
 
 // ==================================================
 // EXPORTAR FUNCIONES
@@ -381,8 +576,12 @@ module.exports = {
     cerrarCaso,
     registrarIntervencion,
     obtenerHistorialSeguimiento,
+    obtenerHistorialAlertas,
+    obtenerHistorialNivelesAlerta,
     obtenerResumenAlertas,
     obtenerEstudiantesConAlertas,
     obtenerTodosLosEstudiantes,
-    obtenerFichaEstudiante
+    obtenerFichaEstudiante,
+    obtenerAntecedentesEscolares,
+    ejecutarMotorAlertas
 };

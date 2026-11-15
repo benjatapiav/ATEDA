@@ -87,6 +87,32 @@
          }
      }
 
+    // ==================================================
+    // VALIDAR PERSISTENCIA EN FECHAS DISTINTAS
+    // ==================================================
+
+    const fechasEvidencia = new Set();
+
+    for (const identificador of identificadores) {
+
+        const observacion = observacionesValidas.get(identificador);
+
+        const fecha = new Date(observacion.fecha);
+
+        if (Number.isNaN(fecha.getTime())) {
+            return false;
+        }
+
+        fechasEvidencia.add(fecha.toISOString().slice(0, 10));
+    }
+
+    // La dificultad debe estar documentada
+    // en al menos dos fechas diferentes.
+
+    if (fechasEvidencia.size < 2) {
+        return false;
+    }
+
      // ==================================================
      // VALIDAR CONDICIONES DE AZ-08
      // ==================================================
