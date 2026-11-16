@@ -1,5 +1,9 @@
 const alertaService = require('../services/alertaService');
 
+const {
+    generarExplicacionAlerta
+} = require('../services/explicacionAlertaService');
+
 // ==================================================
 // INICIAR SEGUIMIENTO DE UNA ALERTA
 // ==================================================
@@ -566,6 +570,120 @@ const ejecutarMotorAlertas = async (req, res) => {
 };
 
 
+
+
+ // ==================================================
+ // HU-015 - GENERAR EXPLICACIÓN DE ALERTA
+ // ==================================================
+
+const obtenerExplicacionAlerta = async (req, res) => {
+
+    try {
+
+        const { estudianteId } = req.params;
+        const { alertaId } = req.body || {};
+
+        if (!estudianteId || !alertaId) {
+            return res.status(400).json({
+                mensaje: 'Debe indicar el estudiante y la alerta'
+            });
+        }
+
+        const resultado = await generarExplicacionAlerta(
+            estudianteId,
+            alertaId
+        );
+
+        return res.status(200).json({
+            mensaje: 'Explicación generada correctamente',
+            ...resultado
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al generar explicación:',
+            error.message
+        );
+
+        if (
+            error.message.includes('no válidos') ||
+            error.message.includes('no existe una alerta') ||
+            error.message.includes('no tiene evidencias')
+        ) {
+            return res.status(400).json({
+                mensaje: error.message
+            });
+        }
+
+        return res.status(503).json({
+            mensaje: 'No fue posible generar la explicación en este momento'
+        });
+    }
+};
+
+
+ // ==================================================
+ // HU-009 - REGISTRAR OBSERVACIÓN DOCENTE
+ // ==================================================
+
+const registrarObservacionDocente = async (req, res) => {
+
+    try {
+
+        // ==================================================
+        // OBTENER IDENTIFICADORES
+        // ==================================================
+
+        const { estudianteId } = req.params;
+
+        const usuarioId = req.session.usuario.id_usuario;
+
+        // ==================================================
+        // OBTENER DATOS DE LA OBSERVACIÓN
+        // ==================================================
+
+        const {
+            dimension,
+            caracter,
+            texto
+        } = req.body;
+
+        // ==================================================
+        // REGISTRAR OBSERVACIÓN
+        // ==================================================
+
+        const observacion =
+            await alertaService.registrarObservacionDocente({
+                estudianteId,
+                usuarioId,
+                dimension,
+                caracter,
+                texto
+            });
+
+        // ==================================================
+        // RESPUESTA
+        // ==================================================
+
+        return res.status(201).json({
+            mensaje: 'Observación docente registrada correctamente',
+            observacion
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Error al registrar observación docente:',
+            error.message
+        );
+
+        return res.status(500).json({
+            mensaje: 'No fue posible registrar la observación docente'
+        });
+    }
+};
+
 // ==================================================
 // EXPORTAR FUNCIONES
 // ==================================================
@@ -583,5 +701,7 @@ module.exports = {
     obtenerTodosLosEstudiantes,
     obtenerFichaEstudiante,
     obtenerAntecedentesEscolares,
+    obtenerExplicacionAlerta,
+    registrarObservacionDocente,
     ejecutarMotorAlertas
 };

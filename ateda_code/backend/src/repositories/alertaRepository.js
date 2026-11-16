@@ -456,6 +456,189 @@ const obtenerEvidenciasRegistradas = async (
     return resultado.rows;
 };
 
+
+
+ // ==================================================
+ // HU-015 - OBTENER EVIDENCIAS DE UNA ALERTA ESPECÍFICA
+ // ==================================================
+
+const obtenerEvidenciasPorAlerta = async (
+    alertaId,
+    estudianteId,
+    cliente = pool
+) => {
+
+    const consulta = `
+        SELECT
+            ae.alerta_evidencia_id,
+            ae.alerta_id,
+            ae.regla,
+            ae.tipo_evidencia,
+            ae.evidencia_id,
+            a.estado,
+            a.fecha_cierre
+        FROM alerta_evidencia AS ae
+        INNER JOIN alertas AS a
+            ON a.alerta_id = ae.alerta_id
+        WHERE a.alerta_id = $1
+          AND a.estudiante_id = $2
+        ORDER BY
+            ae.regla,
+            ae.evidencia_id
+    `;
+
+    const resultado = await cliente.query(
+        consulta,
+        [alertaId, estudianteId]
+    );
+
+    return resultado.rows;
+};
+
+
+
+// ==================================================
+// HU-015 - OBTENER EVIDENCIAS DETALLADAS DE UNA ALERTA
+// ==================================================
+
+const obtenerEvidenciasDetalladasPorAlerta = async (
+    alertaId,
+    estudianteId,
+    cliente = pool
+) => {
+
+    const consulta = `
+        SELECT
+            ae.alerta_evidencia_id,
+            ae.alerta_id,
+            ae.regla,
+            ae.tipo_evidencia,
+            ae.evidencia_id,
+
+            CASE
+                WHEN ae.tipo_evidencia = 'CALIFICACION'
+                THEN jsonb_build_object(
+                    'calificacion_id', c.calificacion_id,
+                    'nota', c.nota,
+                    'evaluacion_id', ec.evaluacion_id,
+                    'fecha', ec.fecha,
+                    'titulo', ec.titulo,
+                    'tipo_evaluacion', ec.tipo,
+                    'asignatura', ac.nombre
+                )
+
+                WHEN ae.tipo_evidencia = 'EVALUACION'
+                THEN jsonb_build_object(
+                    'evaluacion_id', ev.evaluacion_id,
+                    'fecha', ev.fecha,
+                    'titulo', ev.titulo,
+                    'tipo_evaluacion', ev.tipo,
+                    'asignatura', av.nombre
+                )
+
+                WHEN ae.tipo_evidencia = 'ASISTENCIA'
+                THEN jsonb_build_object(
+                    'asistencia_id', am.asistencia_id,
+                    'anio', am.anio,
+                    'mes', am.mes,
+                    'dias_clase', am.dias_clase,
+                    'dias_presentes', am.dias_presentes,
+                    'dias_ausentes', am.dias_ausentes,
+                    'ausencias_justificadas',
+                        am.ausencias_justificadas,
+                    'porcentaje_asistencia',
+                        ROUND(
+                            am.dias_presentes * 100.0 /
+                            NULLIF(am.dias_clase, 0),
+                            2
+                        )
+                )
+
+                WHEN ae.tipo_evidencia = 'OBSERVACION'
+                THEN jsonb_build_object(
+                    'observacion_id', od.observacion_id,
+                    'fecha', od.fecha,
+                    'dimension', od.dimension,
+                    'caracter', od.caracter,
+                    'texto', od.texto
+                )
+
+                ELSE NULL
+            END AS detalle
+
+        FROM alerta_evidencia AS ae
+
+        INNER JOIN alertas AS al
+            ON al.alerta_id = ae.alerta_id
+
+        LEFT JOIN calificaciones AS c
+            ON ae.tipo_evidencia = 'CALIFICACION'
+            AND c.calificacion_id::text = ae.evidencia_id
+            AND c.estudiante_id = al.estudiante_id
+
+        LEFT JOIN evaluaciones AS ec
+            ON ec.evaluacion_id = c.evaluacion_id
+
+        LEFT JOIN asignaturas AS ac
+            ON ac.asignatura_id = ec.asignatura_id
+
+        LEFT JOIN evaluaciones AS ev
+            ON ae.tipo_evidencia = 'EVALUACION'
+            AND ev.evaluacion_id::text = ae.evidencia_id
+            AND EXISTS (
+                SELECT 1
+                FROM calificaciones AS ce
+                WHERE ce.evaluacion_id = ev.evaluacion_id
+                  AND ce.estudiante_id = al.estudiante_id
+            )
+
+        LEFT JOIN asignaturas AS av
+            ON av.asignatura_id = ev.asignatura_id
+
+        LEFT JOIN asistencia_mensual AS am
+            ON ae.tipo_evidencia = 'ASISTENCIA'
+            AND am.asistencia_id::text = ae.evidencia_id
+            AND am.estudiante_id = al.estudiante_id
+
+        LEFT JOIN observaciones AS od
+            ON ae.tipo_evidencia = 'OBSERVACION'
+            AND od.observacion_id::text = ae.evidencia_id
+            AND od.estudiante_id = al.estudiante_id
+
+        WHERE al.alerta_id = $1
+          AND al.estudiante_id = $2
+
+        ORDER BY
+            ae.regla,
+            ae.tipo_evidencia,
+            ae.evidencia_id
+    `;
+
+    const resultado = await cliente.query(
+        consulta,
+        [alertaId, estudianteId]
+    );
+
+    return resultado.rows.map((evidencia) => {
+
+        const {
+            detalle,
+            ...datosEvidencia
+        } = evidencia;
+
+        return {
+            ...datosEvidencia,
+            detalle: detalle &&
+                Object.values(detalle).some(
+                    valor => valor !== null
+                )
+                    ? detalle
+                    : null
+        };
+
+    });
+};
+
 // ==================================================
 // INICIAR SEGUIMIENTO DE UNA ALERTA
 // ==================================================
@@ -1005,6 +1188,84 @@ const obtenerAntecedentesEscolares = async (estudianteId) => {
         observaciones: resultadoObservaciones.rows
     };
 };
+
+
+
+ // ==================================================
+ // HU-009 - REGISTRAR OBSERVACIÓN DOCENTE
+ // ==================================================
+
+const registrarObservacionDocente = async ({
+    estudianteId,
+    usuarioId,
+    dimension,
+    caracter,
+    texto
+}) => {
+
+    // ==================================================
+    // GENERAR IDENTIFICADOR ÚNICO
+    // ==================================================
+
+    const { randomUUID } = require('crypto');
+
+    const observacionId =
+    `OBS${randomUUID().replace(/-/g, '').slice(0, 27)}`;
+
+    // ==================================================
+    // REGISTRAR OBSERVACIÓN EN POSTGRESQL
+    // ==================================================
+
+    const consulta = `
+        INSERT INTO public.observaciones (
+            observacion_id,
+            estudiante_id,
+            fecha,
+            dimension,
+            caracter,
+            texto,
+            autor_rol,
+            usuario_id
+        )
+        VALUES (
+            $1,
+            $2,
+            CURRENT_DATE,
+            $3,
+            $4,
+            $5,
+            'Docente',
+            $6
+        )
+        RETURNING
+            observacion_id,
+            estudiante_id,
+            fecha,
+            dimension,
+            caracter,
+            texto,
+            autor_rol,
+            usuario_id
+    `;
+
+    const valores = [
+        observacionId,
+        estudianteId,
+        dimension,
+        caracter,
+        texto,
+        usuarioId
+    ];
+
+    const resultado = await pool.query(
+        consulta,
+        valores
+    );
+
+    return resultado.rows[0];
+};
+
+
 // ==================================================
 // EXPORTAR FUNCIONES
 // ==================================================
@@ -1018,6 +1279,8 @@ module.exports = {
     registrarAlertaGeneral,
     registrarEvidenciaAlerta,
     obtenerEvidenciasRegistradas,
+    obtenerEvidenciasPorAlerta,
+    obtenerEvidenciasDetalladasPorAlerta,
     iniciarSeguimiento,
     cerrarCaso,
     registrarIntervencion,
@@ -1028,5 +1291,6 @@ module.exports = {
     obtenerEstudiantesConAlertas,
     obtenerTodosLosEstudiantes,
     obtenerFichaEstudiante,
-    obtenerAntecedentesEscolares
+    obtenerAntecedentesEscolares,
+    registrarObservacionDocente
 };

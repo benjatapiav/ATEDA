@@ -13,6 +13,8 @@ const {
     obtenerTodosLosEstudiantes,
     obtenerFichaEstudiante,
     obtenerAntecedentesEscolares,
+    registrarObservacionDocente,
+    obtenerExplicacionAlerta,
     ejecutarMotorAlertas
 } = require('../controllers/alertaController');
 
@@ -71,6 +73,35 @@ router.get(
     requiereAutenticacion,
     obtenerAntecedentesEscolares
 );
+
+
+// ==================================================
+// HU-009 - REGISTRAR OBSERVACIÓN DOCENTE
+// ==================================================
+
+router.post(
+    '/estudiantes/:estudianteId/observaciones',
+    requiereAutenticacion,
+    requiereRoles('Docente'),
+    registrarObservacionDocente
+);
+
+// ==================================================
+// HU-015 - CONSULTAR EXPLICACIÓN DE ALERTA
+// ==================================================
+
+// router.get(
+//     '/estudiantes/:estudianteId/explicacion',
+//     requiereAutenticacion,
+//     requiereRoles(
+//         'Administrador',
+//         'Psicopedagogo',
+//         'Docente',
+//         'UTP',
+//         'Dirección'
+//     ),
+//     obtenerExplicacionAlerta
+// );
 
 // ==================================================
 // RESUMEN DE ALERTAS
@@ -179,6 +210,24 @@ router.post(
     requiereRoles('Administrador'),
     ejecutarMotorAlertas
 );
+
+// ==================================================
+// HU-015 - GENERAR EXPLICACIÓN DE ALERTA
+// ==================================================
+
+router.post(
+    '/estudiantes/:estudianteId/explicacion',
+    requiereAutenticacion,
+    requiereRoles(
+        'Administrador',
+        'Psicopedagogo',
+        'Docente',
+        'UTP',
+        'Dirección'
+    ),
+    obtenerExplicacionAlerta
+);
+
 // ==================================================
 // EXPORTAR RUTAS
 // ==================================================

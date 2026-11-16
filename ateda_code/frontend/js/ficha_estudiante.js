@@ -14,6 +14,7 @@ const estudianteId = parametros.get('id');
 // ==================================================
 
 let puedeGestionarSeguimiento = false;
+let puedeRegistrarObservacion = false;
 
 // ==================================================
 // DESCRIPCIÓN DE LAS REGLAS DE ALERTA
@@ -55,9 +56,11 @@ const describirReglasAlerta = (motivo) => {
 // OBTENER PERMISOS DESDE LA SESIÓN ACTIVA
 // ==================================================
 
+
 const verificarPermisosSeguimiento = async () => {
 
     puedeGestionarSeguimiento = false;
+    puedeRegistrarObservacion = false;
 
     try {
 
@@ -79,10 +82,28 @@ const verificarPermisosSeguimiento = async () => {
 
         const rol = resultado.usuario?.rol;
 
+        // ==================================================
+        // PERMISOS DE SEGUIMIENTO
+        // ==================================================
+
         puedeGestionarSeguimiento = [
             'Administrador',
             'Psicopedagogo'
         ].includes(rol);
+
+        // ==================================================
+        // HU-009 - PERMISOS DE OBSERVACIONES DOCENTES
+        // ==================================================
+
+        puedeRegistrarObservacion = rol === 'Docente';
+
+        const formulario = document.getElementById(
+            'formularioObservacionDocente'
+        );
+
+        if (formulario) {
+            formulario.hidden = !puedeRegistrarObservacion;
+        }
 
         return true;
 
@@ -91,10 +112,20 @@ const verificarPermisosSeguimiento = async () => {
         console.error('Error al verificar permisos:', error);
 
         puedeGestionarSeguimiento = false;
+        puedeRegistrarObservacion = false;
+
+        const formulario = document.getElementById(
+            'formularioObservacionDocente'
+        );
+
+        if (formulario) {
+            formulario.hidden = true;
+        }
 
         return false;
     }
 };
+
 
 // ==================================================
 // OBTENER FICHA DEL ESTUDIANTE
@@ -146,9 +177,10 @@ const obtenerFichaEstudiante = async () => {
 
 
  
-// ==================================================
-// MOSTRAR FICHA DEL ESTUDIANTE
-// ==================================================
+
+ // ==================================================
+ // MOSTRAR FICHA DEL ESTUDIANTE
+ // ==================================================
 
 const mostrarFichaEstudiante = (estudiante) => {
 
@@ -173,22 +205,21 @@ const mostrarFichaEstudiante = (estudiante) => {
         campoId.textContent = estudiante.estudiante_id ?? estudianteId;
     }
 
+    if (campoNombre) {
 
-if (campoNombre) {
+        const nombreCompleto = [
+            estudiante.nombres,
+            estudiante.apellido_paterno,
+            estudiante.apellido_materno
+        ]
+            .filter(Boolean)
+            .join(' ')
+            .trim();
 
-    const nombreCompleto = [
-        estudiante.nombres,
-        estudiante.apellido_paterno,
-        estudiante.apellido_materno
-    ]
-        .filter(Boolean)
-        .join(' ')
-        .trim();
-
-    campoNombre.textContent =
-        nombreCompleto ||
-        estudiante.nombre ||
-        'Sin nombre registrado';
+        campoNombre.textContent =
+            nombreCompleto ||
+            estudiante.nombre ||
+            'Sin nombre registrado';
     }
 
     if (campoFechaNacimiento) {
@@ -211,12 +242,13 @@ if (campoNombre) {
         }
     }
 
-
     if (campoCurso) {
         campoCurso.textContent = estudiante.curso ?? 'No registrado';
     }
 
-
+    // ==================================================
+    // NIVEL DE ALERTA Y COLOR
+    // ==================================================
 
     if (campoNivelAlerta) {
 
@@ -245,10 +277,7 @@ if (campoNombre) {
         if (clasesNivel[nivel]) {
             campoNivelAlerta.classList.add(clasesNivel[nivel]);
         }
-
     }
-
-
 
     if (campoEstadoAlerta) {
         campoEstadoAlerta.textContent =
@@ -259,6 +288,12 @@ if (campoNombre) {
         campoMotivoAlerta.textContent =
             describirReglasAlerta(estudiante.motivo);
     }
+
+    // ==================================================
+    // HU-015 - CONFIGURAR EXPLICACIÓN DE ALERTA
+    // ==================================================
+
+    configurarExplicacionAlerta(estudiante);
 
     // ==================================================
     // IDENTIFICAR CONTROLES DE SEGUIMIENTO
@@ -1715,6 +1750,163 @@ const mostrarObservacionesDocentes = (observaciones) => {
     });
 };
 
+
+
+// ==================================================
+// HU-011 - MOSTRAR INDICADORES DEL ESTUDIANTE
+// ==================================================
+
+
+const mostrarIndicadoresEstudiante = (antecedentes) => {
+
+    const contenedor = document.getElementById('indicadoresEstudiante');
+
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+
+    const calificaciones = antecedentes.calificaciones ?? [];
+    const asistencias = antecedentes.asistencia ?? [];
+    const observaciones = antecedentes.observaciones ?? [];
+
+    const anios = [
+        ...calificaciones.map(r => Number(r.anio)),
+        ...asistencias.map(r => Number(r.anio))
+    ].filter(Number.isFinite);
+
+    if (anios.length === 0) {
+        contenedor.textContent =
+            'No existen datos suficientes para calcular indicadores.';
+        return;
+    }
+
+    const anioActual = Math.max(...anios);
+    const anioAnterior = anioActual - 1;
+
+    // ==================================================
+    // CALCULAR PROMEDIO ACADÉMICO POR AÑO
+    // ==================================================
+
+    const calcularPromedio = (anio) => {
+
+        const notas = calificaciones
+            .filter(r => Number(r.anio) === anio)
+            .map(r => Number(r.nota))
+            .filter(n => Number.isFinite(n) && n >= 1 && n <= 7);
+
+        if (notas.length === 0) return null;
+
+        return notas.reduce((suma, nota) => suma + nota, 0)
+            / notas.length;
+    };
+
+    const promedioActual = calcularPromedio(anioActual);
+    const promedioAnterior = calcularPromedio(anioAnterior);
+
+    // ==================================================
+    // VARIACIÓN Y TENDENCIA ACADÉMICA
+    // ==================================================
+
+    let variacion = null;
+    let tendencia = 'Sin información suficiente';
+
+    if (promedioActual !== null && promedioAnterior !== null) {
+
+        variacion = promedioActual - promedioAnterior;
+
+        if (variacion > 0.05) {
+            tendencia = 'Mejora';
+        } else if (variacion < -0.05) {
+            tendencia = 'Disminución';
+        } else {
+            tendencia = 'Estable';
+        }
+    }
+
+    // ==================================================
+    // ASISTENCIA ACUMULADA
+    // ==================================================
+
+    const registrosAsistencia = asistencias.filter(
+        r => Number(r.anio) === anioActual
+    );
+
+    const diasClase = registrosAsistencia.reduce(
+        (suma, r) => suma + (Number(r.dias_clase) || 0), 0
+    );
+
+    const diasPresentes = registrosAsistencia.reduce(
+        (suma, r) => suma + (Number(r.dias_presentes) || 0), 0
+    );
+
+    const asistenciaAcumulada = diasClase > 0
+        ? (diasPresentes / diasClase) * 100
+        : null;
+
+    // ==================================================
+    // OBSERVACIONES DOCENTES
+    // ==================================================
+
+    const observacionesAnio = observaciones.filter(
+        r => String(r.fecha ?? '').slice(0, 4) === String(anioActual)
+    );
+
+    // ==================================================
+    // FORMATO DE VALORES
+    // ==================================================
+
+    const formatearNumero = (valor) =>
+        valor === null
+            ? 'Sin información'
+            : valor.toFixed(2).replace('.', ',');
+
+    const variacionTexto = variacion === null
+        ? 'Sin información'
+        : `${variacion > 0 ? '+' : ''}${formatearNumero(variacion)} puntos`;
+
+    // ==================================================
+    // INDICADORES
+    // ==================================================
+
+    const indicadores = [
+        ['Año de referencia', anioActual],
+        ['Promedio académico anual', formatearNumero(promedioActual)],
+        [`Promedio académico ${anioAnterior}`, formatearNumero(promedioAnterior)],
+        ['Variación del rendimiento', variacionTexto],
+        ['Tendencia académica', tendencia],
+        [
+            'Asistencia acumulada',
+            asistenciaAcumulada === null
+                ? 'Sin información'
+                : `${formatearNumero(asistenciaAcumulada)} %`
+        ],
+        ['Observaciones docentes del año', observacionesAnio.length]
+    ];
+
+    // ==================================================
+    // CONSTRUIR TABLA
+    // ==================================================
+
+    const tabla = document.createElement('table');
+    const cuerpo = document.createElement('tbody');
+
+    indicadores.forEach(([nombre, valor]) => {
+
+        const fila = document.createElement('tr');
+        const etiqueta = document.createElement('th');
+        const dato = document.createElement('td');
+
+        etiqueta.textContent = nombre;
+        dato.textContent = valor;
+
+        fila.append(etiqueta, dato);
+        cuerpo.appendChild(fila);
+    });
+
+    tabla.appendChild(cuerpo);
+    contenedor.appendChild(tabla);
+};
+
 // ==================================================
 // OBTENER ANTECEDENTES ESCOLARES DEL ESTUDIANTE
 // ==================================================
@@ -1799,6 +1991,8 @@ const obtenerAntecedentesEscolares = async () => {
             datos.antecedentes.observaciones
         );
 
+        mostrarIndicadoresEstudiante(datos.antecedentes);
+
         if (mensaje) {
             mensaje.textContent =
                 'Antecedentes escolares cargados correctamente';
@@ -1817,6 +2011,135 @@ const obtenerAntecedentesEscolares = async () => {
     }
 };
 
+
+ // ==================================================
+ // HU-015 - CONFIGURAR BOTÓN DE EXPLICACIÓN
+ // ==================================================
+
+function configurarExplicacionAlerta(estudiante) {
+
+    const bloque = document.getElementById(
+        'bloqueExplicacionAlerta'
+    );
+
+    const boton = document.getElementById(
+        'btnGenerarExplicacion'
+    );
+
+    const resultado = document.getElementById(
+        'resultadoExplicacionAlerta'
+    );
+
+    if (!bloque || !boton || !resultado) {
+        return;
+    }
+
+    resultado.textContent = '';
+
+    if (!estudiante || !estudiante.alerta_id) {
+        bloque.hidden = true;
+        boton.onclick = null;
+        return;
+    }
+
+    bloque.hidden = false;
+    boton.disabled = false;
+
+    boton.onclick = () => generarExplicacionAlerta(
+        estudiante.estudiante_id,
+        estudiante.alerta_id
+    );
+}
+
+
+// ==================================================
+// HU-015 - SOLICITAR EXPLICACIÓN A OLLAMA
+// ==================================================
+
+// ==================================================
+// HU-015 - SOLICITAR EXPLICACIÓN A OLLAMA
+// ==================================================
+
+async function generarExplicacionAlerta(
+    estudianteId,
+    alertaId
+) {
+
+    const boton = document.getElementById(
+        'btnGenerarExplicacion'
+    );
+
+    const resultado = document.getElementById(
+        'resultadoExplicacionAlerta'
+    );
+
+    if (!boton || !resultado) {
+        return;
+    }
+
+    boton.disabled = true;
+    resultado.textContent = 'Generando explicación...';
+
+    try {
+
+        const respuesta = await fetch(
+            `${API_ALERTAS}/estudiantes/${encodeURIComponent(estudianteId)}/explicacion`,
+            {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    alertaId
+                })
+            }
+        );
+
+        if (respuesta.status === 401) {
+            window.location.replace('./login.html');
+            return;
+        }
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(
+                datos.mensaje ||
+                'No fue posible generar la explicación'
+            );
+        }
+
+        if (
+            typeof datos.explicacion !== 'string' ||
+            !datos.explicacion.trim()
+        ) {
+            throw new Error(
+                'El servidor no entregó una explicación válida'
+            );
+        }
+
+        resultado.textContent = datos.explicacion.trim();
+
+    } catch (error) {
+
+        console.error(
+            'HU-015 - Error:',
+            error.message
+        );
+
+        resultado.textContent =
+            'No fue posible generar la explicación en este momento.';
+
+    } finally {
+
+        boton.disabled = false;
+
+    }
+}
+document.getElementById(
+    'contenedorExplicacionAlerta'
+).hidden = false;
 
  // ==================================================
  // MOSTRAR EVOLUCIÓN CRONOLÓGICA DEL ESTUDIANTE
@@ -2089,6 +2412,121 @@ const inicializarFichaEstudiante = async () => {
 
     mostrarEvolucionEstudiante();
 };
+
+
+
+
+ // ==================================================
+ // HU-009 - REGISTRAR OBSERVACIÓN DOCENTE
+ // ==================================================
+
+const registrarObservacionDocente = async (evento) => {
+
+    evento.preventDefault();
+
+    if (!puedeRegistrarObservacion) {
+        return;
+    }
+
+    const formulario = document.getElementById(
+        'formularioObservacionDocente'
+    );
+
+    const mensaje = document.getElementById(
+        'mensajeObservacionDocente'
+    );
+
+    const boton = formulario.querySelector(
+        'button[type="submit"]'
+    );
+
+    const dimension = document.getElementById(
+        'dimensionObservacion'
+    ).value;
+
+    const caracter = document.getElementById(
+        'caracterObservacion'
+    ).value;
+
+    const texto = document.getElementById(
+        'textoObservacion'
+    ).value.trim();
+
+    mensaje.textContent = '';
+
+    if (!dimension || !caracter || !texto) {
+        mensaje.textContent = 'Complete todos los campos';
+        return;
+    }
+
+    boton.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            `${API_ALERTAS}/estudiantes/${encodeURIComponent(estudianteId)}/observaciones`,
+            {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    dimension,
+                    caracter,
+                    texto
+                })
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.mensaje ||
+                'No fue posible registrar la observación'
+            );
+        }
+
+        formulario.reset();
+
+        await obtenerAntecedentesEscolares();
+
+        mensaje.textContent =
+            'Observación docente registrada correctamente';
+
+    } catch (error) {
+
+        console.error(
+            'Error al registrar observación docente:',
+            error
+        );
+
+        mensaje.textContent = error.message;
+
+    } finally {
+
+        boton.disabled = false;
+    }
+};
+
+
+// ==================================================
+// EVENTO: REGISTRAR OBSERVACIÓN DOCENTE
+// ==================================================
+
+const formularioObservacionDocente =
+    document.getElementById('formularioObservacionDocente');
+
+if (formularioObservacionDocente) {
+
+    formularioObservacionDocente.addEventListener(
+        'submit',
+        registrarObservacionDocente
+    );
+}
+
+
 
 // ==================================================
 // EVENTO: INICIAR SEGUIMIENTO

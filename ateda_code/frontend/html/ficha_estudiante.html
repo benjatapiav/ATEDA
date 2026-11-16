@@ -132,15 +132,77 @@
 
                     </details>
 
+                    <!-- INDICADORES DEL ESTUDIANTE - HU-011 -->
+
+                    <details id="bloqueIndicadoresEstudiante">
+
+                        <summary>Indicadores del estudiante</summary>
+
+                        <div id="indicadoresEstudiante"></div>
+
+                    </details>
+
                     <!-- OBSERVACIONES DOCENTES -->
+
 
                     <details id="bloqueObservacionesDocentes">
 
                         <summary>Observaciones docentes</summary>
 
+                        <!-- HU-009: FORMULARIO DE REGISTRO -->
+                        <form id="formularioObservacionDocente" hidden>
+
+                            <h3>Registrar observación docente</h3>
+
+                            <div>
+                                <label for="dimensionObservacion">Dimensión</label>
+
+                                <select id="dimensionObservacion" required>
+                                    <option value="">Seleccione una dimensión</option>
+                                    <option value="academica">Académica</option>
+                                    <option value="socioemocional">Socioemocional</option>
+                                    <option value="conductual">Conductual</option>
+                                    <option value="participacion">Participación</option>
+                                    <option value="asistencia">Asistencia</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="caracterObservacion">Carácter</label>
+
+                                <select id="caracterObservacion" required>
+                                    <option value="">Seleccione un carácter</option>
+                                    <option value="positiva">Positiva</option>
+                                    <option value="negativa">Negativa</option>
+                                    <option value="neutra">Neutra</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="textoObservacion">Descripción</label>
+
+                                <textarea
+                                    id="textoObservacion"
+                                    rows="4"
+                                    maxlength="2000"
+                                    placeholder="Describa la observación realizada"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <button type="submit">
+                                Registrar observación
+                            </button>
+
+                            <div id="mensajeObservacionDocente" role="status"></div>
+
+                        </form>
+
+                        <!-- OBSERVACIONES EXISTENTES -->
                         <div id="observacionesDocentes"></div>
 
                     </details>
+
 
                 </div>
 
@@ -220,6 +282,41 @@
 
                     </div>
 
+
+                        <!-- HU-015 - EXPLICACIÓN DE ALERTA -->
+                        <div id="bloqueExplicacionAlerta" hidden>
+
+                            <button
+                                class="boton-generar-explicacion"
+                                type="button"
+                                id="btnGenerarExplicacion"
+                            >
+                                Generar explicación
+                            </button>
+
+                            <!-- Resultado generado por Ollama -->
+                            <div
+                                class="bloque-explicacion"
+                                id="contenedorExplicacionAlerta"
+                                hidden
+                            >
+
+                                <div class="bloque-explicacion-titulo">
+                                    Explicación de la alerta
+                                </div>
+
+                                <div
+                                    class="resultadoExplicacionAlerta bloque-explicacion-texto"
+                                    id="resultadoExplicacionAlerta"
+                                    role="status"
+                                    aria-live="polite"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+
                     <!-- ACCIONES DE LA ALERTA -->
 
                     <div id="accionesAlerta">
@@ -251,6 +348,11 @@
             </div>
 
         </section>
+
+
+
+
+
 
         <!-- ==========================================
              FORMULARIO DE CIERRE DE CASO

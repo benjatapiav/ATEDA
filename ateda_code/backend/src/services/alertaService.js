@@ -5060,6 +5060,91 @@ const obtenerHistorialNivelesAlerta = async (estudianteId) => {
     return historial;
 };
 
+
+
+ // ==================================================
+ // HU-009 - REGISTRAR OBSERVACIÓN DOCENTE
+ // ==================================================
+
+const registrarObservacionDocente = async ({
+    estudianteId,
+    usuarioId,
+    dimension,
+    caracter,
+    texto
+}) => {
+
+    // ==================================================
+    // VALIDAR IDENTIFICADORES
+    // ==================================================
+
+    if (
+        typeof estudianteId !== 'string' ||
+        estudianteId.trim().length === 0
+    ) {
+        throw new Error('El identificador del estudiante no es válido');
+    }
+
+    if (
+        !Number.isSafeInteger(Number(usuarioId)) ||
+        Number(usuarioId) <= 0
+    ) {
+        throw new Error('El identificador del usuario no es válido');
+    }
+
+    // ==================================================
+    // VALIDAR DIMENSIÓN
+    // ==================================================
+
+    const dimensionesPermitidas = [
+        'academica',
+        'socioemocional',
+        'conductual',
+        'participacion',
+        'asistencia'
+    ];
+    if (!dimensionesPermitidas.includes(dimension)) {
+        throw new Error('La dimensión seleccionada no es válida');
+    }
+
+    // ==================================================
+    // VALIDAR CARÁCTER
+    // ==================================================
+    const caracteresPermitidos = [
+        'positiva',
+        'negativa',
+        'neutra'
+    ];
+    
+    if (!caracteresPermitidos.includes(caracter)) {
+        throw new Error('El carácter seleccionado no es válido');
+    }
+
+    // ==================================================
+    // VALIDAR DESCRIPCIÓN
+    // ==================================================
+
+    if (
+        typeof texto !== 'string' ||
+        texto.trim().length === 0
+    ) {
+        throw new Error('Debe ingresar una descripción');
+    }
+
+    // ==================================================
+    // REGISTRAR OBSERVACIÓN
+    // ==================================================
+
+    return await alertaRepository.registrarObservacionDocente({
+        estudianteId: estudianteId.trim(),
+        usuarioId: Number(usuarioId),
+        dimension,
+        caracter,
+        texto: texto.trim()
+    });
+};
+
+
 // ==================================================
 // EXPORTAR FUNCIONES
 // ==================================================
@@ -5106,5 +5191,6 @@ module.exports = {
     obtenerEstudiantesConAlertas,
     obtenerTodosLosEstudiantes,
     obtenerFichaEstudiante,
-    obtenerAntecedentesEscolares
+    obtenerAntecedentesEscolares,
+    registrarObservacionDocente
 };

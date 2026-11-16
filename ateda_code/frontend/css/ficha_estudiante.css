@@ -1218,3 +1218,155 @@ select:hover {
         left: -32px;
     }
 }
+.boton-generar-explicacion {
+    background-color: #301386;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.boton-generar-explicacion:hover {
+    background-color: #005bc3;
+}
+
+.boton-generar-explicacion:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   HU-015 - EXPLICACIÓN DE ALERTA
+========================================== */
+
+.bloque-explicacion {
+    margin-top: 18px;
+    padding: 20px 24px;
+
+    background-color: #f5f9f8;
+    border: 1px solid #d5e5e1;
+    border-left: 4px solid #00645c;
+    border-radius: 8px;
+}
+
+.bloque-explicacion[hidden] {
+    display: none;
+}
+
+.bloque-explicacion-titulo {
+    margin-bottom: 12px;
+
+    color: #005e56;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.bloque-explicacion-texto {
+    color: #263b39;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* ==================================================
+   HU-009 - FORMULARIO DE OBSERVACIONES DOCENTES
+   ================================================== */
+
+#formularioObservacionDocente {
+    margin: 20px 0 25px;
+    padding: 24px;
+    background-color: #f5f9f8;
+    border: 1px solid #d7e5e2;
+    border-radius: 10px;
+}
+
+#formularioObservacionDocente[hidden] {
+    display: none !important;
+}
+
+#formularioObservacionDocente h3 {
+    margin: 0 0 20px;
+    color: #285b58;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#formularioObservacionDocente > div {
+    margin-bottom: 16px;
+}
+
+#formularioObservacionDocente label {
+    display: block;
+    margin-bottom: 7px;
+    color: #344b49;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#formularioObservacionDocente select,
+#formularioObservacionDocente textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #c7d6d3;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #263b39;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#formularioObservacionDocente textarea {
+    min-height: 130px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+#formularioObservacionDocente select:focus,
+#formularioObservacionDocente textarea:focus {
+    outline: 2px solid #427c79;
+    outline-offset: 1px;
+    border-color: #427c79;
+}
+
+#formularioObservacionDocente button[type="submit"] {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    background-color: #427c79;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#formularioObservacionDocente button[type="submit"]:hover {
+    background-color: #306360;
+}
+
+#formularioObservacionDocente button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#mensajeObservacionDocente {
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#mensajeObservacionDocente:empty {
+    display: none;
+}
