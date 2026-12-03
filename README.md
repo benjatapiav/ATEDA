@@ -1,318 +1,154 @@
-# 📘 Manual descriptivo de ATEDA
+# 📘 ATEDA
 
-## 🛠️ Desarrollo del proyecto ATEDA
+### Sistema de alerta temprana para la identificación de estudiantes con posibles dificultades del aprendizaje
 
-**Sistema de alerta temprana para la identificación de estudiantes con posibles dificultades del aprendizaje**
-
----
-
-## 📖 Introducción
-
-Este manual tiene como propósito describir el desarrollo e implementación del proyecto **ATEDA**.
-
-Se presenta la idea central que impulsa su construcción, los objetivos del proyecto, su estructura, las fuentes de información utilizadas, el funcionamiento del sistema de alertas y las tecnologías involucradas.
-
-El documento será actualizado progresivamente a medida que avance el programa.
+![Estado](https://img.shields.io/badge/Estado-En%20etapa%20de%20pruebas-green)
+![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-yellow)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Base%20de%20datos-blue)
+![Ollama](https://img.shields.io/badge/Ollama-LLM-black)
 
 ---
 
-## 🎯 Objetivos del manual
+## 📖 Descripción del proyecto
 
-Este manual busca brindar una guía estructurada que permita al lector:
+**ATEDA** es un sistema de alerta temprana desarrollado como proyecto de título de la carrera de Ingeniería en Informática de Duoc UC.
 
-1. Comprender los fundamentos y el propósito de ATEDA.
-2. Conocer la estructura y la elavoración del proyecto.
-3. Comprender cómo se crean, se arman y se utilizan los datos.
-4. Familiarizarse con conceptos propios del área de la psicopedagogía y la educación.
-5. Comprender el funcionamiento del sistema de alertas.
-6. Conocer las tecnologías utilizadas.
-7. Documentar las decisiones tomadas.
+Su propósito es apoyar la identificación temprana de estudiantes que presentan posibles dificultades en su proceso de aprendizaje, mediante el análisis de antecedentes académicos, registros de asistencia y observaciones docentes.
+
+El sistema centraliza información escolar, analiza indicadores, identifica patrones y genera alertas que permiten orientar la revisión y el seguimiento de los estudiantes por parte de los profesionales del establecimiento educacional.
+
+ATEDA no realiza diagnósticos clínicos ni psicopedagógicos y no reemplaza el criterio profesional. Su función es proporcionar información organizada y oportuna para apoyar la toma de decisiones.
 
 ---
 
-## 👤 Integrante
+## 🎯 Objetivo general
 
-Por decisión propia no cuento con un equipo, por lo que el proyecto será diseñado, desarrollado, probado y documentado de manera individual.
+Desarrollar un sistema de alerta temprana que permita identificar posibles dificultades del aprendizaje mediante el análisis de información cuantitativa y cualitativa proveniente del entorno escolar, facilitando la detección, revisión y seguimiento de los estudiantes.
 
-- **Benjamín Tapia**
+### Objetivos específicos
 
----
-
-## 🧠 Origen e idea central
-
-ATEDA nace a partir de una experiencia personal.
-
-Mi hijo fue diagnosticado con TDAH y mi esposa es psicopedagoga. Ambas situaciones despertaron mi interés por comprender de mejor manera las dificultades que pueden enfrentar los estudiantes durante su proceso educativo y cómo la tecnología puede contribuir a su identificación temprana.
-
-A partir de esta idea surge **ATEDA**, un sistema orientado a analizar diferentes antecedentes escolares con el propósito de detectar variaciones o patrones que puedan indicar que un estudiante está presentando posibles dificultades en su proceso de aprendizaje.
-
-ATEDA no busca realizar diagnósticos. Su objetivo es funcionar como una herramienta de apoyo que permita advertir situaciones que podrían requerir atención y entregar información organizada a los profesionales responsables del seguimiento del estudiante.
+- Centralizar antecedentes académicos y educativos.
+- Identificar variaciones negativas y patrones persistentes.
+- Implementar un motor de detección basado en indicadores y reglas.
+- Clasificar las situaciones detectadas mediante niveles de alerta.
+- Integrar un modelo de lenguaje para el análisis de información cualitativa.
+- Facilitar el seguimiento de casos y el registro de intervenciones.
+- Proporcionar información que apoye la toma de decisiones profesionales.
 
 ---
 
-## 💡 ¿Qué es ATEDA?
+## 💡 Origen del proyecto
 
-**ATEDA** corresponde a:
+ATEDA surge a partir de una experiencia personal y del interés por comprender las dificultades que pueden enfrentar los estudiantes durante su trayectoria educativa.
 
-> **Sistema de alerta temprana para la identificación de estudiantes con posibles dificultades del aprendizaje.**
-
-El sistema busca reunir y analizar información proveniente de diferentes fuentes del entorno escolar para identificar cambios relevantes en el comportamiento académico de los estudiantes.
-
-Entre los antecedentes considerados se encuentran:
-
-- Asistencia.
-- Calificaciones.
-- Observaciones docentes.
-- Antecedentes académicos.
-- Historial de repitencias.
-- Informes y documentos asociados al estudiante.
-
-A partir de estos antecedentes, ATEDA podrá generar alertas que permitan orientar la revisión y el seguimiento de cada caso.
+El proyecto busca abordar el intervalo existente entre la aparición de las primeras señales de dificultad y su revisión por parte de un profesional, utilizando la tecnología como herramienta de apoyo para la detección temprana.
 
 ---
 
 ## 🎓 Alcance educativo
 
-En su primera etapa, ATEDA estará orientado a estudiantes pertenecientes a:
+El sistema está orientado al contexto educacional chileno y contempla estudiantes desde **1° Básico hasta 4° Medio**.
 
-- Educación Básica.
-- Educación Media.
-
-El sistema contempla estudiantes desde **1° Básico hasta 4° Medio**.
-
-Inicialmente no se incluirán los niveles de educación parvularia, como Prekínder y Kínder, debido a que requieren criterios de análisis y evaluación diferentes que aumentan considerablemente el alcance del proyecto.
-
----
-
-## 🏫 Contexto de aplicación
-
-ATEDA está pensado para funcionar dentro del contexto educacional chileno.
-
-El sistema podrá considerar establecimientos:
+Considera los siguientes tipos de establecimientos:
 
 - Públicos.
 - Particulares subvencionados.
-- Privados.
+- Particulares pagados.
 
-Como referencia para la definición y análisis de diferentes indicadores se utilizarán fuentes oficiales y académicas relacionadas con el sistema educativo chileno.
+La educación parvularia queda fuera del alcance del proyecto debido a sus diferencias metodológicas y curriculares.
 
----
-
-## 👥 Usuarios del sistema
-
-El usuario principal de ATEDA será el profesional encargado del seguimiento psicopedagógico de los estudiantes.
-
-Entre los posibles usuarios del sistema se consideran:
-
-- Psicopedagogos/as.
-- Docentes.
-- Unidad Técnico Pedagógica (UTP).
-- Dirección del establecimiento.
-
-Los permisos y funcionalidades disponibles podrán variar dependiendo del rol de cada usuario.
+Para la definición de indicadores y criterios educativos se consideran referencias oficiales y académicas, entre ellas las Bases Curriculares del Ministerio de Educación de Chile.
 
 ---
 
-## 📊 Indicadores
+## ⚙️ Funcionamiento del sistema
 
-ATEDA utilizará diferentes indicadores para analizar la evolución de cada estudiante.
+ATEDA organiza su funcionamiento en seis etapas:
 
-Inicialmente se consideran los siguientes:
+1. Recopilación de antecedentes escolares.
+2. Procesamiento de información cuantitativa y cualitativa.
+3. Evaluación de indicadores.
+4. Aplicación de reglas de detección.
+5. Generación y clasificación de alertas.
+6. Revisión profesional y seguimiento.
 
-### 📅 Asistencia
+El motor de detección evalúa los antecedentes disponibles mediante reglas previamente definidas, considerando factores como la variación, persistencia, acumulación y combinación de indicadores.
 
-Permitirá analizar:
+---
 
-- Porcentaje de asistencia.
-- Evolución de la asistencia.
-- Descensos progresivos.
-- Persistencia de inasistencias.
-- Categorías de asistencia.
+## 📊 Fuentes de información
 
-### 📝 Calificaciones
+| Fuente | Descripción |
+|---|---|
+| Calificaciones | Resultados de evaluaciones y evolución del rendimiento académico. |
+| Asistencia | Registros de asistencia, porcentajes y persistencia de inasistencias. |
+| Observaciones docentes | Información cualitativa registrada por los docentes. |
+| Informes y documentos | Antecedentes complementarios considerados en el diseño del sistema. |
+| Seguimientos | Registro de acciones, intervenciones y evolución de los casos. |
 
-Permitirá observar:
-
-- Resultados de evaluaciones.
-- Evolución de las calificaciones.
-- Descensos en el rendimiento.
-- Asignaturas con dificultades.
-- Evaluaciones asociadas a Objetivos de Aprendizaje.
-
-### 👨‍🏫 Observaciones docentes
-
-Las observaciones permitirán incorporar información que no necesariamente puede representarse mediante datos numéricos.
-
-Estas podrán considerar aspectos:
-
-- Académicos.
-- Conductuales.
-- Socioemocionales.
-- De participación.
-
-### 📄 Informes y documentos
-
-ATEDA podrá considerar documentos relacionados con el estudiante que aporten antecedentes relevantes para comprender su situación académica y educativa.
+La gestión de informes y documentos se encuentra contemplada en el diseño, pero está pendiente de implementación funcional.
 
 ---
 
 ## 🚨 Sistema de alertas
 
-ATEDA contará con un sistema de alertas que permitirá representar visualmente el nivel de atención asociado a cada estudiante.
+ATEDA utiliza cuatro niveles de alerta para representar situaciones que requieren diferentes grados de atención.
 
-Las alertas estarán clasificadas mediante colores:
+| Nivel | Clasificación | Propósito |
+|---|---|---|
+| 🔵 Azul | Observación | Advertir señales que requieren observación. |
+| 🟡 Amarillo | Atención | Identificar situaciones que requieren mayor atención. |
+| 🟠 Naranja | Revisión | Advertir situaciones que requieren revisión profesional. |
+| 🔴 Rojo | Intervención | Identificar situaciones que requieren atención prioritaria. |
 
-- 🔵 **Azul**
-- 🟡 **Amarillo**
-- 🟠 **Naranja**
-- 🔴 **Rojo**
+La clasificación considera:
 
-El nivel de alerta dependerá de factores como:
-
-- Variación negativa de indicadores.
-- Persistencia de una situación.
-- Aparición de nuevos indicadores.
+- Variaciones negativas del rendimiento académico.
+- Persistencia de indicadores.
+- Descensos en la asistencia.
+- Observaciones docentes relevantes.
 - Combinación de diferentes antecedentes.
-- Existencia o ausencia de acciones de seguimiento.
+- Existencia de acciones de seguimiento.
 
-Los criterios y umbrales específicos serán definidos durante el desarrollo del proyecto.
-
----
-
-## 🔎 Seguimiento de casos
-
-Cuando un estudiante presente antecedentes que requieran atención, ATEDA permitirá realizar seguimiento de su situación.
-
-El seguimiento podrá considerar:
-
-- Estado actual del caso.
-- Evolución de los indicadores.
-- Acciones realizadas.
-- Observaciones.
-- Nuevos antecedentes.
-- Documentos asociados.
-- Cambios en el nivel de alerta.
-
-De esta manera, la alerta no será únicamente una advertencia, sino el punto de partida para analizar la evolución del estudiante.
+Los niveles de alerta son determinados por el motor de detección y no directamente por el modelo de lenguaje.
 
 ---
 
-## 🧠 Uso de Inteligencia Artificial
+## 🧠 Inteligencia artificial
 
-ATEDA contempla la integración de un **Modelo de Lenguaje (LLM)** como herramienta de apoyo para el análisis de información textual.
+ATEDA integra un modelo de lenguaje de gran tamaño (LLM) ejecutado localmente mediante Ollama.
 
-El modelo podrá utilizarse para tareas como:
+| Componente | Tecnología |
+|---|---|
+| Plataforma de ejecución | Ollama |
+| Modelo de lenguaje | Qwen 2.5 |
+| Tamaño del modelo | 3B |
+| Modalidad de ejecución | Local |
+| Comunicación | API REST |
 
-- Interpretar observaciones docentes.
-- Analizar informes.
-- Identificar información relevante dentro de textos.
-- Relacionar antecedentes del estudiante.
-- Generar una explicación asociada a una alerta.
-- Apoyar la presentación de información al profesional.
+El modelo de lenguaje cumple dos funciones principales:
 
-El LLM no será responsable de diagnosticar dificultades del aprendizaje ni de tomar decisiones de manera autónoma.
+### Análisis cualitativo
 
-Su función será complementar la información disponible y facilitar su interpretación.
+Procesa observaciones docentes para identificar antecedentes educativos relevantes, evaluar su persistencia y determinar si existe evidencia suficiente para complementar el análisis del estudiante.
 
----
+### Generación de explicaciones
 
-## 🗃️ Datos
+Genera una argumentación textual asociada a las alertas, facilitando la comprensión de los antecedentes que motivaron su detección.
 
-ATEDA trabajará principalmente con información estructurada almacenada en una base de datos.
+La ejecución local del modelo permite evitar el envío de los antecedentes procesados por el LLM a servicios externos de inteligencia artificial.
 
-Entre las entidades que se contemplan se encuentran:
-
-- Estudiantes.
-- Cursos.
-- Asignaturas.
-- Evaluaciones.
-- Objetivos de Aprendizaje.
-- Calificaciones.
-- Asistencia.
-- Observaciones.
-- Alertas.
-- Seguimientos.
-- Usuarios.
-- Documentos.
-
-También se evaluará el uso de datos semiestructurados para almacenar información cuya estructura pueda variar.
+El modelo no realiza diagnósticos, no determina autónomamente los niveles de alerta y no reemplaza la evaluación de un profesional.
 
 ---
 
-## 🖥️ Vistas principales
+## 👥 Roles y permisos
 
-El sistema contempla inicialmente las siguientes vistas:
+ATEDA incorpora un sistema de autenticación y autorización basado en roles.
 
-### 🏠 Inicio
-
-Presentará un resumen general del estado de los estudiantes y de las alertas existentes.
-
-### 👨‍🎓 Estudiantes
-
-Permitirá buscar, listar y filtrar estudiantes según diferentes criterios.
-
-### 🚨 Alertas
-
-Permitirá revisar las alertas generadas por el sistema, su nivel y su evolución.
-
-### 📋 Seguimiento
-
-Permitirá trabajar con aquellos casos que requieran seguimiento.
-
-### 👤 Ficha del estudiante
-
-Centralizará la información correspondiente a cada estudiante, incluyendo:
-
-- Datos personales.
-- Estado de alerta.
-- Indicadores.
-- Antecedentes.
-- Observaciones.
-- Documentos.
-- Seguimiento.
-- Argumentación generada por el sistema.
-
----
-
-## 🛠️ Tecnologías
-
-Las tecnologías consideradas actualmente para el desarrollo de ATEDA son:
-
-### Frontend
-
-- HTML
-- CSS
-- JavaScript
-
-### Backend
-
-- Node.js
-- Express.js
-
-### Base de datos
-
-- PostgreSQL
-
-### Inteligencia Artificial
-
-- Modelo de Lenguaje (LLM) por definir.
-
-Las tecnologías podrán modificarse durante el desarrollo si las necesidades del proyecto lo requieren.
-
----
-
-## 🗂️ Estructura del proyecto
-
-La estructura definitiva del repositorio será definida a medida que avance el desarrollo.
-
-Inicialmente se contempla separar los componentes principales del sistema:
-
-```text
-ATEDA/
-│
-├── frontend/
-├── backend/
-├── database/
-├── docs/
-├── README.md
-└── .gitignore
+| Rol | Propósito |
+|---|---|
+| Administrador | Administración del sistema, usuarios y seguimiento de casos. |
+| Psicopedagogo | Revisión de antecedentes, alertas y seguimiento de estudiantes. |
+|
